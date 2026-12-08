@@ -53,7 +53,7 @@ npm run lint && npm run typecheck && npm test && npm run build
 ## Deploy (Railway)
 
 - Projekt `milan`: Services `milan-web` (GitHub `konradthiemann/Milan`, Branch `main`) + `Postgres`
-- Migrationen laufen automatisch als `preDeployCommand` (`railway.json`)
+- Migrationen laufen automatisch beim Start (`railway.json` → `startCommand`)
 - Variablen: `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `AUTH_SECRET`, `TZ=Europe/Berlin`,
   einmalig `MILAN_USERNAME`, `MILAN_PASSWORD`, `PARENT_PASSWORD`
 - **Nicht** `NODE_ENV` setzen (sonst fehlen devDependencies im Build)

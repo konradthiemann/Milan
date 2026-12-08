@@ -35,5 +35,5 @@ lib/auth.ts        HMAC-Cookies + PBKDF2 (Web Crypto, Edge-tauglich)
 
 ## Deploy
 Railway-Projekt `milan` (`milan-web` + `Postgres`), Auto-Deploy bei Push auf
-`main`, Migrationen via `preDeployCommand`. `NODE_ENV` nicht setzen.
+`main`, Migrationen beim Start (`railway.json`). `NODE_ENV` nicht setzen.
 Domain `milan.konradthiemann.de` (United Domains, CNAME → Railway).
