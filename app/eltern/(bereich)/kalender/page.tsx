@@ -1,4 +1,4 @@
-import { addEvent, addSlots, deleteEvent, deleteSlot, setEventKind, syncCalendarNow } from "@/app/eltern/actions";
+import { addEvent, addSlots, deleteEvent, deleteSlot, saveCalendarFeeds, setEventKind, syncCalendarNow } from "@/app/eltern/actions";
 import { EventRow } from "@/components/EventRow";
 import { DayMarkForm } from "@/components/DayMarkForm";
 import { DayMarkList } from "@/components/DayMarkList";
@@ -6,7 +6,7 @@ import { Flash, type FlashParams } from "@/components/Flash";
 import { ScheduleTable } from "@/components/ScheduleTable";
 import { SubmitButton } from "@/components/SubmitButton";
 import { EVENT_KINDS, type EventKind } from "@/lib/calendar";
-import { getSyncState, icsUrls } from "@/lib/calendarSync";
+import { getSyncState, icsFeeds } from "@/lib/calendarSync";
 import { prisma } from "@/lib/prisma";
 import { addDays, dayKey, formatDayShort, formatHHMM, minutesOfDay, weekdayShort } from "@/lib/time";
 
@@ -14,16 +14,18 @@ const SOURCE_LABEL = { MANUAL: "von Hand", ICS: "Kalender-Abo", API: "API" } as 
 
 export default async function ParentCalendarPage({ searchParams }: { searchParams: FlashParams }): Promise<JSX.Element> {
   const today = dayKey(new Date());
-  const [slots, marks, events, sync] = await Promise.all([
+  const [slots, marks, events, sync, feeds, activeFeeds] = await Promise.all([
     prisma.scheduleSlot.findMany({ orderBy: [{ weekday: "asc" }, { start: "asc" }] }),
     prisma.dayMark.findMany({ where: { day: { gte: addDays(today, -14) } }, orderBy: { day: "asc" } }),
     prisma.calendarEvent.findMany({
       where: { endDay: { gte: today }, day: { lte: addDays(today, 60) } },
       orderBy: [{ day: "asc" }, { allDay: "desc" }, { start: "asc" }]
     }),
-    getSyncState()
+    getSyncState(),
+    prisma.calendarFeed.findMany({ orderBy: { position: "asc" } }),
+    icsFeeds()
   ]);
-  const hasFeed = icsUrls().length > 0;
+  const hasFeed = activeFeeds.length > 0;
 
   return (
     <>
@@ -48,7 +50,7 @@ export default async function ParentCalendarPage({ searchParams }: { searchParam
             </SubmitButton>
           </form>
         ) : (
-          <p className="text-xs text-ink-muted">Kein Kalender-Abo verknüpft (siehe docs/calendar.md).</p>
+          <p className="text-xs text-ink-muted">Noch kein Kalender-Link eingetragen (siehe „Kalender-Abos“ unten).</p>
         )}
         {events.length === 0 ? <p className="text-sm text-ink-faint">Keine Termine.</p> : null}
         <ul className="divide-y divide-line">
@@ -59,7 +61,7 @@ export default async function ParentCalendarPage({ searchParams }: { searchParam
               action={
                 <div className="flex flex-wrap items-center justify-between gap-1">
                   <span className="text-[0.625rem] text-ink-faint">
-                    {formatDayShort(e.day)} · {SOURCE_LABEL[e.source]}
+                    {formatDayShort(e.day)} · {e.calendar ?? SOURCE_LABEL[e.source]}
                   </span>
                   <div className="flex min-w-0 items-center gap-1">
                     <form action={setEventKind} className="flex min-w-0 items-center gap-1">
@@ -91,6 +93,30 @@ export default async function ParentCalendarPage({ searchParams }: { searchParam
           Gelöschte Termine aus dem Kalender-Abo kommen beim nächsten Abgleich wieder — dort im iCloud-Kalender löschen.
         </p>
       </section>
+
+      <form action={saveCalendarFeeds} className="card flex flex-col gap-2">
+        <h2 className="h2">Kalender-Abos</h2>
+        <p className="text-xs text-ink-muted">
+          iCloud: Kalender-App → Kalender teilen → „Öffentlicher Kalender“ an → Link kopieren und hier einfügen. Leer lassen = nicht
+          abonniert.
+        </p>
+        {feeds.map((f) => (
+          <label key={f.id} className="text-xs text-ink-muted">
+            {f.name}
+            <input
+              name={`feed-${f.id}`}
+              type="text"
+              inputMode="url"
+              defaultValue={f.url}
+              placeholder="webcal://p…-caldav.icloud.com/…"
+              className="field"
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </label>
+        ))}
+        <SubmitButton>Speichern & abgleichen</SubmitButton>
+      </form>
 
       <form action={addEvent} className="card flex flex-col gap-2">
         <h2 className="h2">Termin eintragen</h2>

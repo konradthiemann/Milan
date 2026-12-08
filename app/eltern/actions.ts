@@ -289,6 +289,26 @@ export async function setEventKind(formData: FormData): Promise<void> {
   back("/eltern/kalender", "msg", "Art geändert.");
 }
 
+const feedUrlSchema = z
+  .string()
+  .trim()
+  .max(2000)
+  .refine((u) => u === "" || /^(https?|webcals?):\/\/\S+$/i.test(u), "Link muss mit webcal:// oder https:// beginnen.");
+
+export async function saveCalendarFeeds(formData: FormData): Promise<void> {
+  await requireParent();
+  const feeds = await prisma.calendarFeed.findMany();
+  const updates: { id: number; url: string }[] = [];
+  for (const feed of feeds) {
+    const parsed = feedUrlSchema.safeParse(formData.get(`feed-${feed.id}`) ?? "");
+    if (!parsed.success) back("/eltern/kalender", "err", `${feed.name}: ${parsed.error.issues[0]?.message ?? "ungültig"}`);
+    updates.push({ id: feed.id, url: parsed.data });
+  }
+  await prisma.$transaction(updates.map((u) => prisma.calendarFeed.update({ where: { id: u.id }, data: { url: u.url } })));
+  const result = await syncIcs();
+  back("/eltern/kalender", result.ok ? "msg" : "err", `Gespeichert. ${result.message}`);
+}
+
 export async function syncCalendarNow(): Promise<void> {
   await requireParent();
   const result = await syncIcs();

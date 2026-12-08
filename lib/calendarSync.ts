@@ -10,12 +10,22 @@ const SYNC_INTERVAL_MS = 15 * 60 * 1000;
 const PAST_DAYS = 14;
 const FUTURE_DAYS = 120;
 
-export function icsUrls(): string[] {
-  return (process.env.CALENDAR_ICS_URLS ?? "")
+export interface IcsFeed {
+  name: string | null;
+  url: string;
+}
+
+/** Kalender aus dem Elternbereich plus (optional) CALENDAR_ICS_URLS. */
+export async function icsFeeds(): Promise<IcsFeed[]> {
+  const rows = await prisma.calendarFeed.findMany({ where: { url: { not: "" } }, orderBy: { position: "asc" } });
+  const fromEnv = (process.env.CALENDAR_ICS_URLS ?? "")
     .split(/[\s,]+/)
     .map((u) => u.trim())
-    .filter(Boolean)
-    .map(normalizeIcsUrl);
+    .filter(Boolean);
+  return [
+    ...rows.map((r) => ({ name: r.name, url: normalizeIcsUrl(r.url) })),
+    ...fromEnv.map((u) => ({ name: null, url: normalizeIcsUrl(u) }))
+  ];
 }
 
 export function syncWindow(today: string = dayKey(new Date())): { from: string; to: string } {
@@ -74,21 +84,34 @@ export interface SyncResult {
   message: string;
 }
 
-/** Holt alle ICS-Feeds. Bei einem Fehler wird nichts geloescht. */
+/**
+ * Holt alle Kalender. Schlaegt einer fehl, werden die anderen trotzdem
+ * gespeichert, aber nichts geloescht (sonst verschwaenden dessen Termine).
+ */
 export async function syncIcs(): Promise<SyncResult> {
-  const urls = icsUrls();
-  if (urls.length === 0) return { ok: false, message: "Kein Kalender verknüpft (CALENDAR_ICS_URLS fehlt)." };
+  const feeds = await icsFeeds();
+  if (feeds.length === 0) return { ok: false, message: "Noch kein Kalender-Link eingetragen." };
   const window = syncWindow();
   let result: SyncResult;
   try {
     const all: NormalizedEvent[] = [];
-    for (const url of urls) {
-      const res = await fetch(url, { signal: AbortSignal.timeout(15_000), cache: "no-store" });
-      if (!res.ok) throw new Error(`Kalender-Abruf fehlgeschlagen (HTTP ${res.status})`);
-      all.push(...parseIcs(await res.text(), window));
+    const failed: string[] = [];
+    for (const feed of feeds) {
+      const label = feed.name ?? "Kalender";
+      try {
+        const res = await fetch(feed.url, { signal: AbortSignal.timeout(15_000), cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        all.push(...parseIcs(await res.text(), window, feed.name));
+      } catch (err) {
+        failed.push(`${label} (${err instanceof Error ? err.message : "Fehler"})`);
+      }
     }
-    const { upserted, deleted } = await upsertEvents("ICS", all, window);
-    result = { ok: true, message: `${upserted} Termine aktualisiert, ${deleted} entfernt.` };
+    // Derselbe Termin in zwei Kalendern (gleiche UID) nur einmal
+    const unique = [...new Map(all.map((e) => [e.externalId, e])).values()];
+    const { upserted, deleted } = await upsertEvents("ICS", unique, failed.length ? null : window);
+    result = failed.length
+      ? { ok: false, message: `${upserted} Termine aktualisiert. Nicht erreichbar: ${failed.join(", ")}.` }
+      : { ok: true, message: `${upserted} Termine aktualisiert, ${deleted} entfernt.` };
   } catch (err) {
     result = { ok: false, message: err instanceof Error ? err.message : "Unbekannter Fehler" };
   }
@@ -107,9 +130,10 @@ let running: Promise<SyncResult> | null = null;
  * Blockiert die Seite nicht — neue Termine erscheinen beim naechsten Aufruf.
  */
 export async function maybeSyncInBackground(): Promise<void> {
-  if (running || icsUrls().length === 0) return;
+  if (running) return;
   const state = await prisma.syncState.findUnique({ where: { key: SYNC_KEY } });
   if (state && Date.now() - state.lastRunAt.getTime() < SYNC_INTERVAL_MS) return;
+  if ((await icsFeeds()).length === 0) return;
   running = syncIcs().finally(() => {
     running = null;
   });

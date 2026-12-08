@@ -19,17 +19,20 @@ Die **Art** eines Termins wird aus dem Titel erkannt (im Elternbereich änderbar
 | Ferien, schulfrei, Feiertag | 🏖️ Ferien | Schulzeiten entfallen |
 | alles andere | 📌 Termin | nur Anzeige |
 
-## A. Kalender-Abo (iCloud-Kalender „Milan 💛“)
+## A. Kalender-Abos (iCloud: „Milan“, „Milan und Liana“, „Familie“)
 
 1. iPhone: **Kalender-App → Kalender → (i) neben „Milan 💛“ → „Öffentlicher Kalender“ aktivieren → „Link teilen“** → Link kopieren
    (beginnt mit `webcal://p…-caldav.icloud.com/published/2/…`).
    Am Mac: Kalender-App → Rechtsklick auf den Kalender → „Teilen“ → „Öffentlicher Kalender“.
    Funktioniert nur, wenn du Eigentümer des Kalenders bist. Ist es ein mit dir geteilter Kalender, muss
    die Eigentümerin den Link erzeugen.
-2. Optional dasselbe für „Milan & Liana“.
-3. Railway → Projekt `milan` → `milan-web` → Variables:
-   `CALENDAR_ICS_URLS` = Link(s), durch Komma getrennt (`webcal://` geht direkt).
-4. Elternbereich → Kalender → „🔄 Jetzt abgleichen“.
+2. Dasselbe für „Milan und Liana“ und „Familie“.
+3. App → Elternbereich → Kalender → Abschnitt **„Kalender-Abos“**: jeden Link in sein
+   Feld einfügen (`webcal://` geht direkt) → „Speichern & abgleichen“.
+   Feld leeren = Kalender nicht mehr abonnieren.
+
+Alternativ (alt) geht weiterhin die Railway-Variable `CALENDAR_ICS_URLS` (Links mit Komma getrennt).
+Ist ein Kalender nicht erreichbar, werden die anderen trotzdem übernommen, aber nichts gelöscht.
 
 Danach gleicht die App automatisch ab (höchstens alle 15 min, ausgelöst beim
 Öffnen von „Heute“ oder „Kalender“). Zeitraum: 14 Tage zurück bis 120 Tage voraus.
@@ -37,7 +40,7 @@ Wiederholungen (Basketball jeden Mi/Do), verschobene und abgesagte Termine
 werden berücksichtigt.
 
 > Hinweis: Der Link ist geheim, aber nicht passwortgeschützt. Wer ihn kennt,
-> kann die Termine lesen. Nur in Railway speichern, nicht ins Repo.
+> kann die Termine lesen. Er liegt nur in der Datenbank (Elternbereich), nicht im Repo.
 
 Google Calendar geht genauso: Einstellungen → Kalender → „Privatadresse im iCal-Format“.
 
