@@ -32,7 +32,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: { d
     })
   ]);
   const dayEvents = eventsOnDay(events, day);
-  const noSchool = marks.some((m) => m.kind === "NO_SCHOOL") || dayEvents.some((e) => e.kind === "HOLIDAY");
+  const noSchool = marks.some((m) => m.kind === "NO_SCHOOL" || m.kind === "SICK") || dayEvents.some((e) => e.kind === "HOLIDAY");
 
   // Feste Zeiten aus dem Wochenplan (Aufstehen, Schule, Schlafen)
   const plan: PlanRow[] = [];

@@ -226,7 +226,8 @@ export function blockWindows(day: string, data: RuleData): BlockWindow[] {
   const wd = weekday(day);
   const windows: BlockWindow[] = [];
 
-  if (!hasMark(data.marks, day, "NO_SCHOOL") && !hasEvent(data, day, "HOLIDAY")) {
+  // Krank = keine Schule (und damit auch keine Pause nach der Schule).
+  if (!hasMark(data.marks, day, "NO_SCHOOL") && !hasMark(data.marks, day, "SICK") && !hasEvent(data, day, "HOLIDAY")) {
     for (const slot of data.slots.filter((x) => x.kind === "SCHOOL" && x.weekday === wd)) {
       const start = parseHHMM(slot.start);
       const end = parseHHMM(slot.end);

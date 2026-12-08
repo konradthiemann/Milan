@@ -115,6 +115,12 @@ describe("blockWindows", () => {
     const windows = blockWindows(W1, data({ slots, marks: [{ day: W1, kind: "NO_SCHOOL" }] }));
     expect(windows.some((w) => w.reason === "Schule")).toBe(false);
   });
+
+  it("krank: keine Schule und keine Pause danach, Schlafzeiten bleiben", () => {
+    const windows = blockWindows(W1, data({ slots, marks: [{ day: W1, kind: "SICK" }] }));
+    expect(windows.some((w) => w.reason === "Schule" || w.reason === "Pause nach der Schule")).toBe(false);
+    expect(windows.some((w) => w.reason === "Bald Schlafenszeit")).toBe(true);
+  });
 });
 
 describe("computeDayStatus", () => {
