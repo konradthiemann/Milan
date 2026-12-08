@@ -6,7 +6,7 @@ export default function LoginPage({ searchParams }: { searchParams: FlashParams 
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 p-4">
       <div className="text-center">
-        <div className="mx-auto flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-accent text-4xl">
+        <div className="mx-auto flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-brand-soft text-4xl">
           ⏱️
         </div>
         <h1 className="mt-3 text-3xl font-black">Milan</h1>

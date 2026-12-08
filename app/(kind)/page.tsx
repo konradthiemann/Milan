@@ -11,6 +11,7 @@ import { eventsOnDay } from "@/lib/calendar";
 import { maybeSyncInBackground } from "@/lib/calendarSync";
 import { loadTodayStatus } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
+import { screenSignal, type SignalLevel } from "@/lib/rules";
 import { tipForDay } from "@/lib/tips";
 import { addDays, formatDuration, formatHHMM, minutesOfDay, parseHHMM, weekday, weekdayLong } from "@/lib/time";
 
@@ -41,9 +42,8 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
   );
   const week = status.week;
   const nowMin = minutesOfDay(now);
-  const blocked = Boolean(status.screenBlockedReason);
-  // Rot nur, wenn das Limit aufgebraucht ist. Eine Sperrzeit ist kein Fehler – dann grau.
-  const ringColor = status.remaining <= 0 ? "--danger" : blocked ? "--ink-faint" : status.remaining <= 15 ? "--c-sport" : "--brand";
+  const signal = screenSignal(status);
+  const tone = SIGNAL_STYLE[signal.level];
 
   return (
     <>
@@ -55,36 +55,29 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
       </header>
       <Flash {...searchParams} />
 
-      {status.isSick ? <Notice tone="warning">🤒 Gute Besserung! Heute kein Zocken.</Notice> : null}
-      {status.isMediaPause ? <Notice tone="danger">⛔ Heute ist Medienpause.</Notice> : null}
+      {status.isSick ? <Notice tone="info">🤒 Gute Besserung! Heute kein Zocken auf der Switch.</Notice> : null}
 
-      <section className="card flex flex-col items-center gap-2 text-center xs:flex-row xs:gap-3 xs:text-left">
-        <Ring value={status.remaining} max={Math.max(status.dailyLimit, 1)} color={ringColor} size={112}>
-          <span className="tabular text-[1.75rem] font-black leading-none">{status.remaining}</span>
-          <span className="text-[0.6875rem] font-bold text-ink-muted">min übrig</span>
-        </Ring>
-        <div className="flex min-w-0 flex-col gap-0.5 xs:gap-1">
-          <span className="text-sm font-extrabold">Bildschirm heute</span>
-          <span className="tabular text-sm">
-            {formatDuration(status.dayUsed)} von {formatDuration(status.dailyLimit)}
-          </span>
-          {status.dayUsed > status.dailyLimit ? (
-            <span className="text-xs font-bold text-danger">{formatDuration(status.dayUsed - status.dailyLimit)} über dem Limit!</span>
-          ) : null}
-          {status.limitReason !== "Tageslimit" ? (
-            <span className="text-xs text-ink-muted">Limit: {status.limitReason}</span>
-          ) : null}
-          {blocked ? (
-            <span className="text-sm font-extrabold text-warning">⏸️ {status.screenBlockedReason}</span>
-          ) : (
-            <span className="text-sm font-extrabold text-ok">✅ Du darfst jetzt</span>
-          )}
-          {!blocked && status.nextBlock ? (
-            <span className="text-xs text-ink-muted">
-              Ab {formatHHMM(status.nextBlock.from)}: {status.nextBlock.reason}
-            </span>
-          ) : null}
+      <section className={`rounded-card border-2 p-2.5 xs:p-3 ${tone.box}`} aria-live="polite">
+        <div className="flex flex-col items-center gap-2 text-center xs:flex-row xs:gap-3 xs:text-left">
+          <Ring value={status.remaining} max={Math.max(status.dailyLimit, 1)} color={tone.ring} size={104}>
+            <span className="tabular text-[1.75rem] font-black leading-none">{status.remaining}</span>
+            <span className="text-[0.6875rem] font-bold text-ink-muted">min übrig</span>
+          </Ring>
+          <div className="flex min-w-0 flex-col items-center gap-1 xs:items-start">
+            <TrafficLight level={signal.level} />
+            <p className={`text-xl font-black leading-tight ${tone.text}`}>{signal.title}</p>
+            <p className="text-sm font-bold">{signal.detail}</p>
+            {signal.level === "go" && status.nextBlock ? (
+              <p className="text-xs text-ink-muted">
+                Bis {formatHHMM(status.nextBlock.from)} ({status.nextBlock.reason})
+              </p>
+            ) : null}
+          </div>
         </div>
+        <p className="mt-2 border-t border-ink/10 pt-1.5 text-center text-xs text-ink-muted xs:text-left">
+          Bildschirm heute: {formatDuration(status.dayUsed)} von {formatDuration(status.dailyLimit)}
+          {status.limitReason !== "Tageslimit" ? ` · ${status.limitReason}` : ""}
+        </p>
       </section>
 
       {sportToLog.map((e) => (
@@ -130,7 +123,7 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
           <Notice tone="info">📓 Heute war Medientag — Tagebuch schreiben!</Notice>
         </Link>
       ) : null}
-      <aside className="flex gap-2 rounded-card bg-accent/20 px-3 py-2 text-sm">
+      <aside className="flex gap-2 rounded-card bg-brand-soft px-3 py-2 text-sm">
         <span aria-hidden>💡</span>
         <p>
           <span className="font-extrabold">Tipp: </span>
@@ -138,5 +131,27 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
         </p>
       </aside>
     </>
+  );
+}
+
+const SIGNAL_STYLE: Record<SignalLevel, { box: string; ring: string; text: string }> = {
+  go: { box: "border-ok-strong bg-ok-soft", ring: "--ok-strong", text: "text-ok" },
+  wait: { box: "border-warning-strong bg-warning-soft", ring: "--warning-strong", text: "text-warning" },
+  stop: { box: "border-danger-strong bg-danger-soft", ring: "--danger-strong", text: "text-danger" }
+};
+
+/** Kleine Ampel: das aktive Licht leuchtet, die anderen sind blass. */
+function TrafficLight({ level }: { level: SignalLevel }): JSX.Element {
+  const lamps: { l: SignalLevel; on: string }[] = [
+    { l: "stop", on: "bg-danger-strong" },
+    { l: "wait", on: "bg-warning-strong" },
+    { l: "go", on: "bg-ok-strong" }
+  ];
+  return (
+    <span className="inline-flex gap-1 rounded-full bg-ink px-1.5 py-1" aria-hidden>
+      {lamps.map((x) => (
+        <span key={x.l} className={`h-2.5 w-2.5 rounded-full ${x.l === level ? x.on : "bg-white/20"}`} />
+      ))}
+    </span>
   );
 }

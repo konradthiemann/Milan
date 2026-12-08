@@ -3,65 +3,47 @@
 @tailwind utilities;
 
 /*
- * Look: hell und ruhig – viel Weiß auf warmem Grund, weiche Linien, Farbe nur
- * dort, wo sie etwas bedeutet. Keine Verläufe, kein Blur (schont den Player).
+ * Look: hell, klar, bunt – aber mit Bedeutung.
+ * - Signalfarben (Ampel) sind reserviert: Grün = du darfst / geschafft,
+ *   Gelb = warten / bald Schluss, Rot = heute nicht mehr. Sonst nirgends.
+ * - Kategorien haben eigene, kräftige Farben abseits der Ampel.
+ * - Blau = „hier tippen“ (Aktionen, aktive Seite).
+ * - Nur hell (kein Dark Mode). Keine Verläufe, kein Blur.
  */
 :root {
-  --bg: 252 250 245;
+  color-scheme: light;
+  --bg: 245 247 251;
   --surface: 255 255 255;
-  --surface-2: 245 241 233;
-  --line: 236 230 218; /* Trennlinien, Kartenrand */
-  --edge: 226 218 203; /* Knopf-/Kartenschatten */
-  --ink: 36 40 58;
-  --ink-muted: 102 106 124;
-  --ink-faint: 158 156 156;
+  --surface-2: 236 240 246;
+  --line: 224 229 238;
+  --edge: 210 217 229;
+  --ink: 28 33 52;
+  --ink-muted: 88 96 118;
+  --ink-faint: 146 153 170;
 
-  --brand: 22 120 140; /* Petrol */
-  --brand-deep: 14 88 104;
-  --brand-soft: 226 243 244;
+  --brand: 37 99 235; /* Blau: Aktion */
+  --brand-deep: 29 70 180;
+  --brand-soft: 224 235 255;
   --brand-on: 255 255 255;
-  --accent: 255 210 92; /* Sonnengelb */
 
-  --ok: 36 134 78;
-  --ok-soft: 230 246 233;
-  --warning: 178 108 0;
-  --warning-soft: 255 243 210;
-  --danger: 206 64 54;
-  --danger-soft: 255 233 226;
+  /* Ampel */
+  --ok: 22 150 70;
+  --ok-strong: 34 197 94;
+  --ok-soft: 222 249 230;
+  --warning: 180 110 0;
+  --warning-strong: 250 190 20;
+  --warning-soft: 255 245 204;
+  --danger: 214 40 40;
+  --danger-strong: 239 68 68;
+  --danger-soft: 255 228 228;
 
-  /* Kategorien */
-  --c-switch: 232 96 80;
-  --c-streaming: 243 150 62;
-  --c-anton: 146 110 210;
-  --c-audio: 66 156 214;
-  --c-reading: 76 168 98;
-  --c-sport: 236 184 44;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: 26 28 36;
-    --surface: 36 38 50;
-    --surface-2: 47 50 65;
-    --line: 56 59 76;
-    --edge: 18 19 26;
-    --ink: 244 241 234;
-    --ink-muted: 184 181 176;
-    --ink-faint: 128 126 130;
-
-    --brand: 104 192 206;
-    --brand-deep: 60 140 156;
-    --brand-soft: 32 58 66;
-    --brand-on: 16 22 30;
-    --accent: 238 192 76;
-
-    --ok: 112 206 140;
-    --ok-soft: 28 56 42;
-    --warning: 240 192 84;
-    --warning-soft: 64 50 20;
-    --danger: 245 122 108;
-    --danger-soft: 72 32 30;
-  }
+  /* Kategorien (bewusst ohne Rot/Gelb/Grün der Ampel) */
+  --c-switch: 139 92 246; /* Violett */
+  --c-streaming: 14 165 233; /* Himmelblau */
+  --c-anton: 20 184 166; /* Türkis */
+  --c-audio: 236 72 153; /* Pink */
+  --c-reading: 249 115 22; /* Orange */
+  --c-sport: 101 163 13; /* Limette */
 }
 
 html {
@@ -99,16 +81,16 @@ body {
     @apply btn bg-brand text-brand-on shadow-press-brand;
   }
   .btn-secondary {
-    @apply btn border border-line bg-surface text-ink shadow-press;
+    @apply btn border border-edge bg-surface text-ink shadow-press;
   }
   .btn-danger {
     @apply btn bg-danger text-white;
   }
   .field {
-    @apply min-h-[2.75rem] w-full min-w-0 rounded-field border border-line bg-surface px-2.5 text-[1rem] text-ink outline-none focus:border-brand xs:px-3;
+    @apply min-h-[2.75rem] w-full min-w-0 rounded-field border border-edge bg-surface px-2.5 text-[1rem] text-ink outline-none focus:border-brand xs:px-3;
   }
   .label {
-    @apply mb-1 block text-sm font-bold text-ink-muted;
+    @apply mb-1 block text-sm font-extrabold text-ink;
   }
   .h1 {
     @apply text-xl font-black leading-tight;
@@ -116,9 +98,13 @@ body {
   .h2 {
     @apply text-[0.9375rem] font-extrabold text-ink;
   }
-  /* Auswahl-Kachel (Radio + peer) */
+  /* Auswahl-Kachel (Radio + peer): gewählt = blau gefüllt */
   .choice {
-    @apply flex items-center justify-center rounded-field border border-line bg-surface font-bold text-ink-muted peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-ink peer-focus-visible:ring-2 peer-focus-visible:ring-brand;
+    @apply flex items-center justify-center rounded-field border-2 border-line bg-surface font-bold text-ink peer-checked:border-brand peer-checked:bg-brand peer-checked:text-brand-on peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-1;
+  }
+  /* Fester Aktionsbereich unten über der Navigation (Starten/Speichern) */
+  .action-bar {
+    @apply sticky bottom-[3.3rem] z-header -mx-2 border-t border-line bg-bg/95 px-2 py-2 xs:bottom-[3.8rem] xs:-mx-3 xs:px-3;
   }
 }
 

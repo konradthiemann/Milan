@@ -116,8 +116,11 @@ export default async function TimerPage({ searchParams }: { searchParams: FlashP
           <p className="mt-1 text-xs text-ink-muted">Bildschirm-Timer werden automatisch aufs Erlaubte gekürzt.</p>
         </div>
 
-        <div>
-          <label className="label" htmlFor="context">Situation (nur Bildschirm)</label>
+        <details className="rounded-field border border-line bg-surface px-2.5 py-1.5 text-sm">
+          <summary className="cursor-pointer font-bold text-ink-muted">Verabredung oder Sportspiel?</summary>
+          <label className="label mt-2" htmlFor="context">
+            Situation (nur Bildschirm)
+          </label>
           <select id="context" name="context" className="field" defaultValue="NORMAL">
             {(["NORMAL", "PLAYDATE_HOME", "AT_FRIENDS", "SPORT_EVENT"] as const).map((k) => (
               <option key={k} value={k}>
@@ -125,9 +128,11 @@ export default async function TimerPage({ searchParams }: { searchParams: FlashP
               </option>
             ))}
           </select>
-        </div>
+        </details>
 
-        <SubmitButton>▶ Starten</SubmitButton>
+        <div className="action-bar">
+          <SubmitButton className="w-full">▶ Starten</SubmitButton>
+        </div>
       </form>
     </>
   );

@@ -4,11 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const ITEMS = [
-  { href: "/", label: "Heute", icon: "🏠" },
-  { href: "/timer", label: "Timer", icon: "⏱️" },
-  { href: "/eintragen", label: "Eintragen", icon: "➕" },
-  { href: "/woche", label: "Woche", icon: "📅" },
-  { href: "/mehr", label: "Mehr", icon: "☰" }
+  { href: "/", label: "Heute", short: "Heute", icon: "🏠" },
+  { href: "/timer", label: "Timer", short: "Timer", icon: "⏱️" },
+  { href: "/eintragen", label: "Eintragen", short: "Eintragen", icon: "✏️" },
+  { href: "/woche", label: "Woche", short: "Woche", icon: "📅" },
+  { href: "/mehr", label: "Mehr", short: "Mehr", icon: "☰" }
 ];
 
 export function BottomNav(): JSX.Element {
@@ -23,19 +23,19 @@ export function BottomNav(): JSX.Element {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-[2.75rem] flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-extrabold xs:min-h-[3.25rem] ${
-                  active ? "text-ink" : "text-ink-muted"
+                className={`flex min-h-[3.25rem] flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-extrabold leading-none xs:min-h-[3.75rem] xs:text-xs ${
+                  active ? "text-brand" : "text-ink-muted"
                 }`}
               >
                 <span
-                  className={`flex h-[1.875rem] w-[2.5rem] items-center justify-center rounded-full text-lg leading-none ${
-                    active ? "bg-accent" : ""
+                  className={`flex h-[1.75rem] w-[2.5rem] items-center justify-center rounded-full text-lg leading-none xs:h-[2rem] xs:w-[3rem] ${
+                    active ? "bg-brand-soft" : ""
                   }`}
                   aria-hidden
                 >
                   {item.icon}
                 </span>
-                <span className="sr-only xs:not-sr-only">{item.label}</span>
+                <span className="max-w-full truncate px-0.5">{item.short}</span>
               </Link>
             </li>
           );

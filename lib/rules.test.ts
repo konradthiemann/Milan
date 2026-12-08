@@ -9,6 +9,7 @@ import {
   type Context,
   type EntryLike,
   type RuleData,
+  screenSignal,
   sessionMinutes
 } from "./rules";
 import { addDays } from "./time";
@@ -253,5 +254,26 @@ describe("sessionMinutes — 60 s Kulanz nach dem Alarm", () => {
   it("rundet normal ohne Ziel oder vor dem Ziel", () => {
     expect(sessionMinutes(20 * 1000, null)).toBe(0);
     expect(sessionMinutes(10 * 60 * 1000 + 40_000, 30)).toBe(11);
+  });
+});
+
+describe("screenSignal", () => {
+  const base = { isMediaPause: false, remaining: 60, remainingWeek: 300, screenBlockedReason: null };
+
+  it("grün, wenn genug Zeit da ist", () => {
+    expect(screenSignal(base).level).toBe("go");
+  });
+
+  it("gelb bei Sperrzeit und bei wenig Restzeit", () => {
+    expect(screenSignal({ ...base, screenBlockedReason: "Schule bis 13:00" })).toMatchObject({ level: "wait", detail: "Schule bis 13:00" });
+    expect(screenSignal({ ...base, remaining: 10 })).toMatchObject({ level: "wait", detail: "Nur noch 10 min" });
+  });
+
+  it("rot bei Medienpause oder aufgebrauchter Zeit – auch während einer Sperrzeit", () => {
+    expect(screenSignal({ ...base, isMediaPause: true }).level).toBe("stop");
+    expect(screenSignal({ ...base, remaining: 0, screenBlockedReason: "Schule bis 13:00" })).toMatchObject({
+      level: "stop",
+      detail: "Deine Medienzeit für heute ist aufgebraucht"
+    });
   });
 });

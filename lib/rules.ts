@@ -528,3 +528,37 @@ export function sessionMinutes(elapsedMs: number, targetMinutes: number | null):
   }
   return Math.round(elapsedSec / 60);
 }
+
+// ---------------------------------------------------------------------------
+// Ampel für die Startseite: eine Antwort auf „Darf ich jetzt?“
+
+export type SignalLevel = "go" | "wait" | "stop";
+
+export interface ScreenSignal {
+  level: SignalLevel;
+  title: string;
+  detail: string;
+}
+
+/** Ab so wenig Restzeit zeigt die Ampel Gelb („Bald ist Schluss“). */
+export const LOW_REMAINING_MIN = 15;
+
+/**
+ * Grün = du darfst, Gelb = warten bzw. bald Schluss, Rot = heute nicht mehr.
+ * Rot nur, wenn heute wirklich nichts mehr geht (Medienpause, Limit weg);
+ * eine Sperrzeit ist kein Fehler und daher Gelb.
+ */
+export function screenSignal(
+  status: Pick<DayStatus, "isMediaPause" | "remaining" | "remainingWeek" | "screenBlockedReason">
+): ScreenSignal {
+  if (status.isMediaPause) return { level: "stop", title: "Heute nicht", detail: "Heute ist Medienpause" };
+  if (status.remaining <= 0) {
+    const detail = status.remainingWeek <= 0 ? "Die Medienzeit dieser Woche ist aufgebraucht" : "Deine Medienzeit für heute ist aufgebraucht";
+    return { level: "stop", title: "Heute nicht mehr", detail };
+  }
+  if (status.screenBlockedReason) return { level: "wait", title: "Jetzt noch nicht", detail: status.screenBlockedReason };
+  if (status.remaining <= LOW_REMAINING_MIN) {
+    return { level: "wait", title: "Bald ist Schluss", detail: `Nur noch ${status.remaining} min` };
+  }
+  return { level: "go", title: "Du darfst", detail: `${status.remaining} min übrig` };
+}

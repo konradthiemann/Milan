@@ -74,6 +74,10 @@ export function TimerView(props: TimerViewProps): JSX.Element {
   const graceLeft = target !== null ? Math.ceil(target + props.graceSeconds - elapsed) : 0;
   const inGrace = over && graceLeft > 0;
   const display = props.mode === "TIMER" && target !== null ? target - elapsed : elapsed;
+  const left = target !== null ? target - elapsed : Infinity;
+  // Ampel: läuft = grün, letzte 2 min = gelb, vorbei = rot, pausiert = neutral
+  const phase = over ? "stop" : paused ? "paused" : left <= 120 ? "wait" : "go";
+  const pctLeft = target ? Math.max(0, Math.min(100, (left / target) * 100)) : null;
 
   useEffect(() => {
     document.title = `${over ? "⏰ " : ""}${fmt(display)} · ${props.label}`;
@@ -88,14 +92,19 @@ export function TimerView(props: TimerViewProps): JSX.Element {
   }, [over, display, paused, props.label]);
 
   return (
-    <section className={`card flex flex-col items-center gap-2 py-4 xs:gap-3 xs:py-5 ${over ? "bg-danger-soft" : ""}`}>
+    <section className={`flex flex-col items-center gap-2 rounded-card border-2 px-2.5 py-4 xs:gap-3 xs:px-3 xs:py-5 ${PHASE_BOX[phase]}`}>
       <div className="text-sm font-extrabold">
         {props.icon} {props.label} · {props.mode === "TIMER" ? "Timer" : "Stoppuhr"}
       </div>
-      <div className={`tabular text-5xl font-black xs:text-6xl ${over ? "text-danger" : ""}`}>
+      <div className={`tabular text-5xl font-black xs:text-6xl ${PHASE_TEXT[phase]}`}>
         {over && props.mode === "TIMER" ? "+" : ""}
         {fmt(over && props.mode === "TIMER" ? elapsed - (target ?? 0) : display)}
       </div>
+      {pctLeft !== null && !over ? (
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/70" aria-hidden>
+          <div className={`h-full rounded-full ${PHASE_BAR[phase]}`} style={{ width: `${pctLeft}%` }} />
+        </div>
+      ) : null}
       {over ? (
         <div className="text-center">
           <p className="text-base font-bold text-danger">⏰ Zeit ist um! Jetzt ausschalten und Stopp drücken.</p>
@@ -122,3 +131,12 @@ export function TimerView(props: TimerViewProps): JSX.Element {
     </section>
   );
 }
+
+const PHASE_BOX = {
+  go: "border-ok-strong bg-ok-soft",
+  wait: "border-warning-strong bg-warning-soft",
+  stop: "border-danger-strong bg-danger-soft",
+  paused: "border-edge bg-surface-2"
+} as const;
+const PHASE_TEXT = { go: "text-ok", wait: "text-warning", stop: "text-danger", paused: "text-ink-muted" } as const;
+const PHASE_BAR = { go: "bg-ok-strong", wait: "bg-warning-strong", stop: "bg-danger-strong", paused: "bg-ink-faint" } as const;

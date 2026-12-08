@@ -1,7 +1,7 @@
 // Minimaler Service Worker: macht die App installierbar (PWA/TWA) und zeigt
 // offline eine Hinweisseite. Daten werden bewusst NICHT gecacht — Zeiten und
 // Regeln muessen immer aktuell vom Server kommen.
-const CACHE = "milan-v3";
+const CACHE = "milan-v4";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {
