@@ -35,11 +35,14 @@ export default async function WeekPage({ searchParams }: { searchParams: { w?: s
         )}
       </header>
 
-      <section className="card flex flex-col gap-3">
-        <Progress label="Bildschirm" icon="📺" value={week.screenUsed} max={week.budget} mode="limit" />
-        <Progress label="Lesen" icon="📖" value={week.readingDone} max={week.readingGoal} color="--c-reading" />
-        <Progress label="Sport" icon="⚽" value={week.sportDone} max={week.sportGoal} color="--c-sport" />
-      </section>
+      {/* Die laufende Woche steht schon auf „Heute“ – hier nur für vergangene Wochen. */}
+      {ws < weekStart(today) ? (
+        <section className="card flex flex-col gap-3">
+          <Progress label="Bildschirm" icon="📺" value={week.screenUsed} max={week.budget} mode="limit" />
+          <Progress label="Lesen" icon="📖" value={week.readingDone} max={week.readingGoal} color="--c-reading" />
+          <Progress label="Sport" icon="⚽" value={week.sportDone} max={week.sportGoal} color="--c-sport" />
+        </section>
+      ) : null}
 
       {days.filter((d) => d <= today).reverse().map((d, i) => {
         const status = statuses[days.indexOf(d)];

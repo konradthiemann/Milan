@@ -84,15 +84,6 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-2">
-        <Link href="/timer" className="btn-primary">
-          ⏱️ Timer
-        </Link>
-        <Link href="/eintragen" className="btn-secondary">
-          ➕ Eintragen
-        </Link>
-      </div>
-
       {sportToLog.map((e) => (
         <form key={e.id} action={logSportFromEvent}>
           <input type="hidden" name="eventId" value={e.id} />

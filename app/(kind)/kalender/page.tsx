@@ -1,64 +1,117 @@
+import Link from "next/link";
+
 import { EventRow } from "@/components/EventRow";
-import { ScheduleTable } from "@/components/ScheduleTable";
 import { eventsOnDay } from "@/lib/calendar";
 import { maybeSyncInBackground } from "@/lib/calendarSync";
-import { getSettings } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
-import { addDays, dayKey, formatDayShort } from "@/lib/time";
+import { addDays, dayKey, formatDayShort, isDayKey, parseHHMM, weekday, weekdayLong } from "@/lib/time";
 
 const MARK_LABEL = { SICK: "🤒 Krank", MEDIA_PAUSE: "⛔ Medienpause", NO_SCHOOL: "🏖️ Schulfrei" } as const;
-const DAYS = 21;
 
-export default async function CalendarPage(): Promise<JSX.Element> {
+interface PlanRow {
+  key: string;
+  icon: string;
+  label: string;
+  time: string;
+  sort: number;
+}
+
+export default async function CalendarPage({ searchParams }: { searchParams: { d?: string } }): Promise<JSX.Element> {
   await maybeSyncInBackground();
   const today = dayKey(new Date());
-  const last = addDays(today, DAYS - 1);
-  const [slots, marks, events, settings] = await Promise.all([
-    prisma.scheduleSlot.findMany({ orderBy: [{ weekday: "asc" }, { start: "asc" }] }),
-    prisma.dayMark.findMany({ where: { day: { gte: today, lte: last } }, orderBy: { day: "asc" } }),
+  const day = searchParams.d && isDayKey(searchParams.d) ? searchParams.d : today;
+  const wd = weekday(day);
+  const prevWd = weekday(addDays(day, -1));
+
+  const [slots, marks, events] = await Promise.all([
+    prisma.scheduleSlot.findMany({ where: { weekday: { in: [wd, prevWd] } }, orderBy: { start: "asc" } }),
+    prisma.dayMark.findMany({ where: { day } }),
     prisma.calendarEvent.findMany({
-      where: { day: { lte: last }, endDay: { gte: today } },
+      where: { day: { lte: day }, endDay: { gte: day } },
       orderBy: [{ allDay: "desc" }, { start: "asc" }]
-    }),
-    getSettings()
+    })
   ]);
-  const days = Array.from({ length: DAYS }, (_, i) => addDays(today, i)).filter(
-    (d) => eventsOnDay(events, d).length > 0 || marks.some((m) => m.day === d)
-  );
+  const dayEvents = eventsOnDay(events, day);
+  const noSchool = marks.some((m) => m.kind === "NO_SCHOOL") || dayEvents.some((e) => e.kind === "HOLIDAY");
+
+  // Feste Zeiten aus dem Wochenplan (Aufstehen, Schule, Schlafen)
+  const plan: PlanRow[] = [];
+  for (const s of slots) {
+    if (s.kind === "SLEEP" && s.weekday === prevWd) {
+      plan.push({ key: `wake-${s.id}`, icon: "⏰", label: "Aufstehen", time: s.end, sort: parseHHMM(s.end) });
+    }
+    if (s.weekday !== wd) continue;
+    if (s.kind === "SCHOOL" && !noSchool) {
+      plan.push({ key: s.id, icon: "🏫", label: "Schule", time: `${s.start}–${s.end}`, sort: parseHHMM(s.start) });
+    }
+    if (s.kind === "SLEEP") {
+      plan.push({ key: s.id, icon: "🌙", label: "Schlafenszeit", time: s.start, sort: parseHHMM(s.start) });
+    }
+  }
+
+  const allDay = dayEvents.filter((e) => e.allDay || e.day < day);
+  const timed = dayEvents.filter((e) => !e.allDay && e.day === day);
+  const rows = [
+    ...plan.map((p) => ({ sort: p.sort, node: <PlanItem key={p.key} row={p} /> })),
+    ...timed.map((e) => ({ sort: e.start ? parseHHMM(e.start) : 0, node: <EventRow key={e.id} event={e} day={day} /> }))
+  ].sort((a, b) => a.sort - b.sort);
+
+  const label = day === today ? "Heute" : day === addDays(today, 1) ? "Morgen" : day === addDays(today, -1) ? "Gestern" : null;
 
   return (
     <>
-      <h1 className="h1">Kalender</h1>
-      {days.length === 0 ? <p className="text-sm text-ink-faint">Keine Termine in den nächsten 3 Wochen.</p> : null}
-      {days.map((d) => (
-        <section key={d} className="card py-2">
-          <h2 className="text-xs font-bold uppercase text-ink-muted">
-            {d === today ? "Heute" : d === addDays(today, 1) ? "Morgen" : formatDayShort(d)}
-          </h2>
+      <header className="flex items-center justify-between gap-2">
+        <Link href={`/kalender?d=${addDays(day, -1)}`} className="btn-secondary px-3" aria-label="Vorheriger Tag">
+          ‹
+        </Link>
+        <div className="min-w-0 text-center">
+          <h1 className="h1 leading-tight">{label ?? weekdayLong(wd)}</h1>
+          <p className="text-xs text-ink-muted">{label ? `${weekdayLong(wd)}, ` : ""}{formatDayShort(day).slice(3)}</p>
+        </div>
+        <Link href={`/kalender?d=${addDays(day, 1)}`} className="btn-secondary px-3" aria-label="Nächster Tag">
+          ›
+        </Link>
+      </header>
+
+      {day !== today ? (
+        <Link href="/kalender" className="self-center text-xs text-brand underline">
+          Zurück zu heute
+        </Link>
+      ) : null}
+
+      {marks.length || allDay.length ? (
+        <section className="card py-2">
+          <h2 className="text-xs font-bold uppercase text-ink-muted">Ganzer Tag</h2>
           <ul className="divide-y divide-line">
-            {marks
-              .filter((m) => m.day === d)
-              .map((m) => (
-                <li key={m.id} className="py-1 text-sm">
-                  {MARK_LABEL[m.kind]}
-                  {m.note ? <span className="text-ink-muted"> · {m.note}</span> : null}
-                </li>
-              ))}
-            {eventsOnDay(events, d).map((e) => (
-              <EventRow key={e.id} event={e} day={d} />
+            {marks.map((m) => (
+              <li key={m.id} className="py-1 text-sm">
+                {MARK_LABEL[m.kind]}
+                {m.note ? <span className="text-ink-muted"> · {m.note}</span> : null}
+              </li>
+            ))}
+            {allDay.map((e) => (
+              <EventRow key={e.id} event={e} day={day} />
             ))}
           </ul>
         </section>
-      ))}
+      ) : null}
 
-      <section className="card">
-        <h2 className="h2 mb-1">Wochenplan</h2>
-        <ScheduleTable slots={slots} />
-        <p className="mt-2 text-xs text-ink-muted">
-          🏫 Schule (danach {settings.afterSchoolBlockMin} min keine Medien) · 🌙 Schlafen–Aufstehen (davor {settings.beforeBedBlockMin} min, danach{" "}
-          {settings.afterWakeBlockMin} min keine Medien)
-        </p>
+      <section className="card py-2">
+        {rows.length === 0 ? <p className="py-1 text-sm text-ink-faint">Keine Termine.</p> : null}
+        <ul className="divide-y divide-line">{rows.map((r) => r.node)}</ul>
       </section>
     </>
+  );
+}
+
+function PlanItem({ row }: { row: PlanRow }): JSX.Element {
+  return (
+    <li className="flex items-start gap-2 py-1 text-sm text-ink-muted">
+      <span aria-hidden className="leading-5">{row.icon}</span>
+      <span className="min-w-0 flex-1 leading-5">
+        {row.label}
+        <span className="block text-xs">{row.time}</span>
+      </span>
+    </li>
   );
 }
