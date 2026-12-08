@@ -4,9 +4,10 @@
 
 /*
  * Look: hell, klar, bunt – aber mit Bedeutung.
- * - Signalfarben (Ampel) sind reserviert: Grün = du darfst / geschafft,
- *   Gelb = warten / bald Schluss, Rot = heute nicht mehr. Sonst nirgends.
- * - Kategorien haben eigene, kräftige Farben abseits der Ampel.
+ * - Ampel-Logik überall: Grün = du darfst / gut für dich, Gelb = warten /
+ *   mit Maß, Rot = heute nicht mehr / Bildschirm mit Limit.
+ * - Die Kategorien folgen derselben Logik (Sport/Lesen grün, Anton/Hören
+ *   gelb, Switch/TV rot). Immer zusammen mit Icon und Wort.
  * - Blau = „hier tippen“ (Aktionen, aktive Seite).
  * - Nur hell (kein Dark Mode). Keine Verläufe, kein Blur.
  */
@@ -37,13 +38,14 @@
   --danger-strong: 239 68 68;
   --danger-soft: 255 228 228;
 
-  /* Kategorien (bewusst ohne Rot/Gelb/Grün der Ampel) */
-  --c-switch: 139 92 246; /* Violett */
-  --c-streaming: 14 165 233; /* Himmelblau */
-  --c-anton: 20 184 166; /* Türkis */
-  --c-audio: 236 72 153; /* Pink */
-  --c-reading: 249 115 22; /* Orange */
-  --c-sport: 101 163 13; /* Limette */
+  /* Kategorien: Farbe = Bedeutung (wie die Ampel)
+     Rot = Bildschirm mit Limit, Gelb = mit Maß (Anton, Hören), Grün = gut für dich */
+  --c-switch: 225 45 60; /* Rot */
+  --c-streaming: 240 90 70; /* Rot-Orange */
+  --c-anton: 240 160 0; /* Bernstein */
+  --c-audio: 245 200 20; /* Gelb */
+  --c-reading: 34 180 90; /* Grün */
+  --c-sport: 110 190 40; /* Hellgrün */
 }
 
 html {
@@ -115,4 +117,39 @@ body {
 /* Timer starten: Dauer nur bei „Timer“ zeigen (ohne JS; ohne :has-Support bleibt sie sichtbar). */
 .timer-form:has(input[name="mode"][value="STOPWATCH"]:checked) .timer-only {
   display: none;
+}
+
+/* Minuten-Schieberegler: Farbe kommt aus --col, Füllstand aus --pct */
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2rem;
+  background: transparent;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 1rem;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--col) var(--pct), rgb(var(--surface-2)) var(--pct));
+}
+.slider::-moz-range-track {
+  height: 1rem;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--col) var(--pct), rgb(var(--surface-2)) var(--pct));
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 2rem;
+  height: 2rem;
+  margin-top: -0.5rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 0.25rem solid var(--col);
+  box-shadow: 0 0.125rem 0 rgb(var(--edge));
+}
+.slider::-moz-range-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 0.25rem solid var(--col);
 }

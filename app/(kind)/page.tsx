@@ -102,7 +102,7 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
 
       <section className="card flex flex-col gap-2 xs:gap-3">
         <h2 className="h2">Diese Woche</h2>
-        <Progress label="Bildschirm" icon="📺" value={week.screenUsed} max={week.budget} mode="limit" color="--brand" />
+        <Progress label="Bildschirm" icon="📺" value={week.screenUsed} max={week.budget} mode="limit" color="--c-streaming" />
         {week.reductionReasons.length || week.manualPenalty ? (
           <p className="-mt-2 text-xs text-warning">
             Gekürzt: {[...week.reductionReasons, ...week.penaltyReasons].join(", ")}

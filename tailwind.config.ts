@@ -47,8 +47,8 @@ const config: Config = {
         sans: ["var(--font-nunito)", "system-ui", "Segoe UI", "Roboto", "Helvetica", "Arial", "sans-serif"]
       },
       borderRadius: {
-        card: "1rem",
-        field: "0.75rem"
+        card: "1.25rem",
+        field: "1rem"
       },
       boxShadow: {
         // harte, helle Schatten ohne Blur (billig zu zeichnen)

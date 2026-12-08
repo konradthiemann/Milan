@@ -1,6 +1,7 @@
 import { cancelSession, pauseSession, resumeSession, startSession, stopSession } from "@/app/actions";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { Flash, type FlashParams } from "@/components/Flash";
+import { MinuteSlider } from "@/components/MinuteSlider";
 import { Notice } from "@/components/Notice";
 import { SubmitButton } from "@/components/SubmitButton";
 import { TimerView } from "@/components/TimerView";
@@ -9,7 +10,7 @@ import { loadTodayStatus } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
 import { canStart, TIMER_GRACE_SECONDS } from "@/lib/rules";
 
-const PRESETS = [10, 15, 20, 30, 45, 60];
+const KINDS = Object.fromEntries(CATEGORIES.map((c) => [c.key, c.kind]));
 
 export default async function TimerPage({ searchParams }: { searchParams: FlashParams }): Promise<JSX.Element> {
   const session = await prisma.activeSession.findUnique({ where: { id: 1 } });
@@ -64,11 +65,7 @@ export default async function TimerPage({ searchParams }: { searchParams: FlashP
     <>
       <h1 className="h1">Timer starten</h1>
       <Flash {...searchParams} />
-      {status.screenBlockedReason ? (
-        <Notice tone="warning">📺 Bildschirm gerade nicht: {status.screenBlockedReason}</Notice>
-      ) : (
-        <Notice tone="info">📺 Bildschirm jetzt max. {status.maxScreenStartMinutes} min</Notice>
-      )}
+      {status.screenBlockedReason ? <Notice tone="warning">📺 Bildschirm gerade nicht: {status.screenBlockedReason}</Notice> : null}
       <form action={startSession} className="timer-form flex flex-col gap-3">
         <div>
           <span className="label">Was machst du?</span>
@@ -76,7 +73,7 @@ export default async function TimerPage({ searchParams }: { searchParams: FlashP
         </div>
 
         <div>
-          <span className="label">Art</span>
+          <span className="sr-only">Art</span>
           <div className="grid grid-cols-2 gap-2">
             {[
               { v: "TIMER", l: "⏳ Timer" },
@@ -84,7 +81,7 @@ export default async function TimerPage({ searchParams }: { searchParams: FlashP
             ].map((m, i) => (
               <label key={m.v}>
                 <input type="radio" name="mode" value={m.v} defaultChecked={i === 0} className="peer sr-only" />
-                <span className="choice min-h-[2.75rem] text-sm">
+                <span className="choice min-h-[2.25rem] text-sm xs:min-h-[2.75rem]">
                   {m.l}
                 </span>
               </label>
@@ -94,26 +91,7 @@ export default async function TimerPage({ searchParams }: { searchParams: FlashP
 
         <div className="timer-only">
           <span className="label">Wie lange?</span>
-          <div className="grid grid-cols-3 gap-2">
-            {PRESETS.map((m) => (
-              <label key={m}>
-                <input type="radio" name="minutes" value={m} defaultChecked={m === 30} className="peer sr-only" />
-                <span className="choice min-h-[2.75rem] text-sm">
-                  {m} min
-                </span>
-              </label>
-            ))}
-          </div>
-          <input
-            name="minutesCustom"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={240}
-            placeholder="oder eigene Minuten"
-            className="field mt-2"
-          />
-          <p className="mt-1 text-xs text-ink-muted">Bildschirm-Timer werden automatisch aufs Erlaubte gekürzt.</p>
+          <MinuteSlider kinds={KINDS} screenMax={status.screenBlockedReason ? null : status.maxScreenStartMinutes} max={120} />
         </div>
 
         <details className="rounded-field border border-line bg-surface px-2.5 py-1.5 text-sm">
@@ -131,7 +109,7 @@ export default async function TimerPage({ searchParams }: { searchParams: FlashP
         </details>
 
         <div className="action-bar">
-          <SubmitButton className="w-full">▶ Starten</SubmitButton>
+          <SubmitButton className="w-full">▶ Los geht&apos;s!</SubmitButton>
         </div>
       </form>
     </>
