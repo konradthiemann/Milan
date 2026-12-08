@@ -15,7 +15,6 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
   const diary = await prisma.diaryEntry.findUnique({ where: { day: status.day } });
   const week = status.week;
   const nowMin = minutesOfDay(now);
-  const upcoming = status.windows.filter((w) => w.to > nowMin);
   const blocked = Boolean(status.screenBlockedReason);
 
   return (
@@ -91,22 +90,6 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
         <Link href="/tagebuch" className="block">
           <Notice tone="info">📓 Heute war Medientag — Tagebuch schreiben!</Notice>
         </Link>
-      ) : null}
-
-      {upcoming.length ? (
-        <section className="card">
-          <h2 className="h2 mb-2">Sperrzeiten heute</h2>
-          <ul className="flex flex-col gap-1 text-sm">
-            {upcoming.map((w) => (
-              <li key={`${w.from}-${w.reason}`} className="flex flex-wrap justify-between gap-x-2">
-                <span>{w.reason}</span>
-                <span className="tabular whitespace-nowrap text-ink-muted">
-                  {formatHHMM(w.from)}–{w.to >= 1440 ? "24:00" : formatHHMM(w.to)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
       ) : null}
     </>
   );
