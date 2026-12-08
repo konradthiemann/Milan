@@ -3,23 +3,27 @@ import { CategoryPicker } from "@/components/CategoryPicker";
 import { Flash, type FlashParams } from "@/components/Flash";
 import { SubmitButton } from "@/components/SubmitButton";
 import { CONTEXT_LABELS } from "@/lib/categories";
+import { prisma } from "@/lib/prisma";
 import { addDays, dayKey, formatHHMM, minutesOfDay } from "@/lib/time";
 
 const PRESETS = [15, 30, 45, 60, 90, 120];
 
-export default function AddEntryPage({ searchParams }: { searchParams: FlashParams }): JSX.Element {
+export default async function AddEntryPage({ searchParams }: { searchParams: FlashParams }): Promise<JSX.Element> {
   const now = new Date();
   const today = dayKey(now);
+  const sick = await prisma.dayMark.findUnique({ where: { day_kind: { day: today, kind: "SICK" } } });
+  const disabled: Record<string, string> = sick ? { switch: "Krank: heute kein Zocken" } : {};
   const defaultStart = formatHHMM(Math.max(0, minutesOfDay(now) - 30));
 
   return (
     <>
       <h1 className="h1">Zeit eintragen</h1>
       <Flash {...searchParams} />
+      {sick ? <p className="text-xs text-warning">🤒 Du bist heute krank – kein Zocken.</p> : null}
       <form action={addEntry} className="flex flex-col gap-3">
         <div>
           <span className="label">Was?</span>
-          <CategoryPicker />
+          <CategoryPicker disabled={disabled} />
         </div>
 
         <div>

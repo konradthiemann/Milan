@@ -85,6 +85,10 @@ export async function addEntry(formData: FormData): Promise<void> {
 
   const startedAt = atMinutes(day, parseHHMM(time));
   if (startedAt.getTime() > Date.now() + 60_000) fail("/eintragen", "Die Zeit liegt in der Zukunft.");
+  if (category === "switch") {
+    const sick = await prisma.dayMark.findUnique({ where: { day_kind: { day, kind: "SICK" } } });
+    if (sick) fail("/eintragen", "Krank: an dem Tag kein Zocken.");
+  }
 
   await prisma.entry.create({
     data: {

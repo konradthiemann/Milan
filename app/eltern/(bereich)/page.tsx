@@ -1,15 +1,21 @@
+import { addDayMarks, deleteDayMark } from "@/app/eltern/actions";
+import { Flash, type FlashParams } from "@/components/Flash";
 import { Notice } from "@/components/Notice";
+import { SubmitButton } from "@/components/SubmitButton";
 import { collectViolations, categoryTotalsByWeek, insights, lastWeeks, screenByHour, screenByWeekday, weekChain } from "@/lib/analytics";
 import { CATEGORIES } from "@/lib/categories";
 import { loadRuleData } from "@/lib/data";
+import { prisma } from "@/lib/prisma";
 import { addDays, dayKey, formatDayShort, formatDuration, weekdayShort } from "@/lib/time";
 
 const WEEKS = 8;
 
-export default async function ParentDashboard(): Promise<JSX.Element> {
+export default async function ParentDashboard({ searchParams }: { searchParams: FlashParams }): Promise<JSX.Element> {
   const now = new Date();
   const today = dayKey(now);
-  const data = await loadRuleData(today);
+  const [data, todayMarks] = await Promise.all([loadRuleData(today), prisma.dayMark.findMany({ where: { day: today } })]);
+  const sickToday = todayMarks.find((m) => m.kind === "SICK");
+  const pauseToday = todayMarks.find((m) => m.kind === "MEDIA_PAUSE");
   const weeks = lastWeeks(today, WEEKS);
   const days30 = Array.from({ length: 30 }, (_, i) => addDays(today, -29 + i));
   const totals = categoryTotalsByWeek(data.entries, weeks);
@@ -27,6 +33,14 @@ export default async function ParentDashboard(): Promise<JSX.Element> {
 
   return (
     <>
+      <Flash {...searchParams} />
+      <section className="card flex flex-col gap-2">
+        <h2 className="h2">Heute</h2>
+        <QuickMark today={today} label="🤒 Krank" activeText="Heute krank – kein Zocken" mark={sickToday} kind="SICK" />
+        <QuickMark today={today} label="⛔ Medienpause" activeText="Heute Medienpause" mark={pauseToday} kind="MEDIA_PAUSE" />
+        <p className="text-[0.6875rem] text-ink-muted">Mehrere Tage oder Schulfrei: Kalender → Besondere Tage.</p>
+      </section>
+
       {yesterdayViolations.length ? (
         <Notice tone="danger">
           Gestern {yesterdayViolations.length} Regelverstoß(e) — Regel: heute Medienpause. → Kalender/Strafen
@@ -143,5 +157,42 @@ export default async function ParentDashboard(): Promise<JSX.Element> {
         </ul>
       </section>
     </>
+  );
+}
+
+function QuickMark({
+  today,
+  label,
+  activeText,
+  mark,
+  kind
+}: {
+  today: string;
+  label: string;
+  activeText: string;
+  mark: { id: string } | undefined;
+  kind: "SICK" | "MEDIA_PAUSE";
+}): JSX.Element {
+  if (mark) {
+    return (
+      <form action={deleteDayMark} className="flex flex-wrap items-center justify-between gap-2">
+        <input type="hidden" name="id" value={mark.id} />
+        <input type="hidden" name="redirectTo" value="/eltern" />
+        <span className="text-sm font-semibold text-warning">{activeText}</span>
+        <SubmitButton variant="secondary" className="min-h-[2.25rem] px-2 text-xs">
+          Aufheben
+        </SubmitButton>
+      </form>
+    );
+  }
+  return (
+    <form action={addDayMarks}>
+      <input type="hidden" name="redirectTo" value="/eltern" />
+      <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="from" value={today} />
+      <SubmitButton variant="secondary" className="w-full">
+        {label}: heute eintragen
+      </SubmitButton>
+    </form>
   );
 }

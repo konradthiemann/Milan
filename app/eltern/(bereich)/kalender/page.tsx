@@ -32,6 +32,12 @@ export default async function ParentCalendarPage({ searchParams }: { searchParam
       <Flash {...searchParams} />
 
       <section className="card flex flex-col gap-2">
+        <h2 className="h2">Besondere Tage (krank, Medienpause, schulfrei)</h2>
+        <DayMarkForm today={today} redirectTo="/eltern/kalender" />
+        <DayMarkList marks={marks} redirectTo="/eltern/kalender" />
+      </section>
+
+      <section className="card flex flex-col gap-2">
         <h2 className="h2">Termine (nächste 60 Tage)</h2>
         {hasFeed ? (
           <form action={syncCalendarNow} className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
@@ -194,11 +200,6 @@ export default async function ParentCalendarPage({ searchParams }: { searchParam
         <SubmitButton>Hinzufügen</SubmitButton>
       </form>
 
-      <section className="card flex flex-col gap-2">
-        <h2 className="h2">Besondere Tage</h2>
-        <DayMarkForm today={today} redirectTo="/eltern/kalender" />
-        <DayMarkList marks={marks} redirectTo="/eltern/kalender" />
-      </section>
     </>
   );
 }
