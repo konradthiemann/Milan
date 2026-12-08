@@ -11,6 +11,8 @@ interface TimerViewProps {
   pausedAt: string | null;
   pausedMs: number;
   serverNow: string;
+  /** Kulanz nach dem Alarm in Sekunden (siehe lib/rules.ts). */
+  graceSeconds: number;
   children: React.ReactNode;
 }
 
@@ -69,6 +71,8 @@ export function TimerView(props: TimerViewProps): JSX.Element {
   const elapsed = (end - new Date(props.startedAt).getTime() - props.pausedMs) / 1000;
   const target = props.targetMinutes !== null ? props.targetMinutes * 60 : null;
   const over = target !== null && elapsed >= target;
+  const graceLeft = target !== null ? Math.ceil(target + props.graceSeconds - elapsed) : 0;
+  const inGrace = over && graceLeft > 0;
   const display = props.mode === "TIMER" && target !== null ? target - elapsed : elapsed;
 
   useEffect(() => {
@@ -93,7 +97,12 @@ export function TimerView(props: TimerViewProps): JSX.Element {
         {fmt(over && props.mode === "TIMER" ? elapsed - (target ?? 0) : display)}
       </div>
       {over ? (
-        <p className="text-center text-base font-bold text-danger">⏰ Zeit ist um — jetzt ausschalten und stoppen!</p>
+        <div className="text-center">
+          <p className="text-base font-bold text-danger">⏰ Zeit ist um — jetzt ausschalten und stoppen!</p>
+          <p className="text-xs font-semibold text-ink-muted">
+            {inGrace ? `Noch ${graceLeft} s, ohne dass Zeit dazukommt` : "Überzeit wird jetzt mitgezählt"}
+          </p>
+        </div>
       ) : target !== null ? (
         <p className="text-xs text-ink-muted">
           {props.mode === "STOPWATCH" ? `Alarm nach ${props.targetMinutes} min` : `Ziel: ${props.targetMinutes} min`}

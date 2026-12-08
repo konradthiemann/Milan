@@ -9,7 +9,7 @@ import { verifyPassword } from "@/lib/auth";
 import { categoryKind, isCategoryKey } from "@/lib/categories";
 import { loadRuleData } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
-import { canStart, computeDayStatus, type Context } from "@/lib/rules";
+import { canStart, computeDayStatus, sessionMinutes, type Context } from "@/lib/rules";
 import { endParentSession, endSessions, requireChild, startChildSession, startParentSession } from "@/lib/session";
 import { addDays, atMinutes, dayKey, isDayKey, isHHMM, parseHHMM } from "@/lib/time";
 
@@ -183,7 +183,8 @@ export async function stopSession(): Promise<void> {
 
   const end = session.pausedAt ?? new Date();
   const elapsedMs = end.getTime() - session.startedAt.getTime() - session.pausedMs;
-  const minutes = Math.round(elapsedMs / 60_000);
+  // 60 s Kulanz nach dem Alarm: rechtzeitig gestoppt -> nur Zielzeit.
+  const minutes = sessionMinutes(elapsedMs, session.targetMinutes);
 
   await prisma.$transaction(async (tx) => {
     await tx.activeSession.delete({ where: { id: 1 } });
@@ -202,9 +203,8 @@ export async function stopSession(): Promise<void> {
     }
   });
   revalidatePath("/", "layout");
-  redirect(
-    "/?msg=" + encodeURIComponent(minutes >= 1 ? `${minutes} min gespeichert ✓` : "Unter 1 Minute — nicht gespeichert")
-  );
+  // Sitzungen unter 1 Minute werden still verworfen (keine Meldung fuers Kind).
+  redirect(minutes >= 1 ? "/?msg=" + encodeURIComponent(`${minutes} min gespeichert ✓`) : "/");
 }
 
 export async function cancelSession(): Promise<void> {
@@ -230,4 +230,34 @@ export async function saveDiary(formData: FormData): Promise<void> {
   }
   revalidatePath("/", "layout");
   redirect("/tagebuch?msg=" + encodeURIComponent("Gespeichert ✓"));
+}
+
+// ---------------------------------------------------------------------------
+// Sport-Termin (z. B. Basketball) mit einem Tipp als Sportzeit eintragen
+
+export async function logSportFromEvent(formData: FormData): Promise<void> {
+  await requireChild();
+  const id = String(formData.get("eventId") ?? "");
+  const event = await prisma.calendarEvent.findUnique({ where: { id }, include: { entries: { select: { id: true } } } });
+  const today = dayKey(new Date());
+  if (!event || event.kind !== "SPORT" || event.allDay || !event.start || !event.end) fail("/", "Termin nicht gefunden.");
+  if (event.entries.length > 0) redirect("/");
+  if (event.day !== today && event.day !== addDays(today, -1)) fail("/", "Nur für heute oder gestern.");
+
+  const minutes = parseHHMM(event.end) - parseHHMM(event.start);
+  if (minutes < 1 || minutes > 600) fail("/", "Dauer ungültig.");
+  await prisma.entry.create({
+    data: {
+      category: "sport",
+      minutes,
+      day: event.day,
+      startedAt: atMinutes(event.day, parseHHMM(event.start)),
+      source: "MANUAL",
+      createdBy: "CHILD",
+      note: event.title,
+      eventId: event.id
+    }
+  });
+  revalidatePath("/", "layout");
+  redirect("/?msg=" + encodeURIComponent(`${event.title.trim()}: ${minutes} min Sport ✓`));
 }

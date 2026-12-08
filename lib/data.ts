@@ -28,14 +28,18 @@ export async function getSettings(): Promise<RuleSettings> {
 /** Laedt alles, was die Regel-Engine fuer `day` braucht (inkl. 26 Wochen Historie). */
 export async function loadRuleData(day: string = dayKey(new Date())): Promise<RuleData> {
   const from = addDays(weekStart(day), -7 * 26);
-  const [settings, entries, slots, marks, penalties] = await Promise.all([
+  const [settings, entries, slots, marks, penalties, events] = await Promise.all([
     getSettings(),
     prisma.entry.findMany({ where: { day: { gte: from } }, orderBy: { startedAt: "asc" } }),
     prisma.scheduleSlot.findMany({ orderBy: [{ weekday: "asc" }, { start: "asc" }] }),
     prisma.dayMark.findMany({ where: { day: { gte: from } } }),
-    prisma.penalty.findMany({ where: { weekStart: { gte: from } } })
+    prisma.penalty.findMany({ where: { weekStart: { gte: from } } }),
+    prisma.calendarEvent.findMany({
+      where: { endDay: { gte: from } },
+      select: { day: true, endDay: true, kind: true }
+    })
   ]);
-  return { settings, entries, slots, marks, penalties };
+  return { settings, entries, slots, marks, penalties, events };
 }
 
 export async function loadTodayStatus(now: Date = new Date()): Promise<{ status: DayStatus; data: RuleData }> {

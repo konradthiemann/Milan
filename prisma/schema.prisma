@@ -83,6 +83,9 @@ model Entry {
   note      String?
   createdBy Actor        @default(CHILD)
   createdAt DateTime     @default(now())
+  /// Gesetzt, wenn der Eintrag aus einem Kalendertermin (z. B. Basketball) entstand.
+  eventId   String?
+  event     CalendarEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
 
   @@index([day])
 }
@@ -135,4 +138,52 @@ model DiaryEntry {
   day       String   @unique
   text      String
   updatedAt DateTime @updatedAt
+}
+
+enum EventKind {
+  APPOINTMENT // Termin
+  PLAYDATE_HOME // Verabredung bei uns: Tageslimit wie "Verabredung zu Hause"
+  PLAYDATE_AWAY // Verabredung bei Freunden: Tageslimit wie "Bei Freunden"
+  SPORT // Training/Spiel: kann mit einem Tipp als Sportzeit eingetragen werden
+  HOLIDAY // Ferien/schulfrei: Schulzeiten entfallen
+}
+
+enum EventSource {
+  MANUAL // im Elternbereich angelegt
+  ICS // aus abonniertem Kalender (iCloud/Google, CALENDAR_ICS_URLS)
+  API // per POST /api/calendar (z. B. Claude-Morgenroutine)
+}
+
+model CalendarEvent {
+  id          String      @id @default(cuid())
+  title       String
+  /// Erster Tag (YYYY-MM-DD, lokal)
+  day         String
+  /// Letzter Tag (inklusive); bei eintaegigen Terminen = day
+  endDay      String
+  /// "HH:MM" oder null bei ganztaegigen Terminen
+  start       String?
+  end         String?
+  allDay      Boolean     @default(false)
+  kind        EventKind   @default(APPOINTMENT)
+  /// Art von Hand gesetzt -> Sync ueberschreibt sie nicht
+  kindLocked  Boolean     @default(false)
+  source      EventSource @default(MANUAL)
+  externalId  String?
+  calendar    String?
+  entries     Entry[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([source, externalId])
+  @@index([day])
+  @@index([endDay])
+}
+
+/// Stand der Kalender-Synchronisation (key = "ics").
+model SyncState {
+  key       String   @id
+  lastRunAt DateTime
+  ok        Boolean
+  message   String?
 }

@@ -6,7 +6,12 @@ const PUBLIC_PATHS = new Set(["/login", "/api/health", "/manifest.webmanifest", 
 
 export async function middleware(req: NextRequest): Promise<NextResponse> {
   const { pathname } = req.nextUrl;
-  if (PUBLIC_PATHS.has(pathname) || pathname.startsWith("/icons/") || pathname.startsWith("/.well-known/")) {
+  if (
+    PUBLIC_PATHS.has(pathname) ||
+    pathname.startsWith("/icons/") ||
+    pathname.startsWith("/.well-known/") ||
+    pathname === "/api/calendar" // eigene Bearer-Auth (MILAN_API_TOKEN)
+  ) {
     return NextResponse.next();
   }
 

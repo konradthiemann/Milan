@@ -1,18 +1,43 @@
 import Link from "next/link";
 
+import { logSportFromEvent } from "@/app/actions";
+import { EventRow } from "@/components/EventRow";
 import { Flash, type FlashParams } from "@/components/Flash";
 import { Notice } from "@/components/Notice";
 import { Progress } from "@/components/Progress";
 import { Ring } from "@/components/Ring";
 import { getOrBootstrapAccount } from "@/lib/account";
+import { eventsOnDay } from "@/lib/calendar";
+import { maybeSyncInBackground } from "@/lib/calendarSync";
 import { loadTodayStatus } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
-import { formatDuration, formatHHMM, minutesOfDay, weekday, weekdayLong } from "@/lib/time";
+import { addDays, formatDuration, formatHHMM, minutesOfDay, parseHHMM, weekday, weekdayLong } from "@/lib/time";
 
 export default async function TodayPage({ searchParams }: { searchParams: FlashParams }): Promise<JSX.Element> {
   const now = new Date();
   const [{ status }, account] = await Promise.all([loadTodayStatus(now), getOrBootstrapAccount()]);
-  const diary = await prisma.diaryEntry.findUnique({ where: { day: status.day } });
+  await maybeSyncInBackground();
+  const yesterday = addDays(status.day, -1);
+  const [diary, events] = await Promise.all([
+    prisma.diaryEntry.findUnique({ where: { day: status.day } }),
+    prisma.calendarEvent.findMany({
+      where: { day: { lte: status.day }, endDay: { gte: yesterday } },
+      orderBy: [{ allDay: "desc" }, { start: "asc" }],
+      include: { entries: { select: { id: true } } }
+    })
+  ]);
+  const todayEvents = eventsOnDay(events, status.day);
+  // Beendete Sport-Termine (heute/gestern), die noch nicht als Sport eingetragen sind.
+  const nowMinutes = minutesOfDay(now);
+  const sportToLog = events.filter(
+    (e) =>
+      e.kind === "SPORT" &&
+      !e.allDay &&
+      e.end &&
+      e.entries.length === 0 &&
+      e.endDay === e.day &&
+      (e.day === yesterday || (e.day === status.day && parseHHMM(e.end) <= nowMinutes))
+  );
   const week = status.week;
   const nowMin = minutesOfDay(now);
   const blocked = Boolean(status.screenBlockedReason);
@@ -67,6 +92,26 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
           ➕ Eintragen
         </Link>
       </div>
+
+      {sportToLog.map((e) => (
+        <form key={e.id} action={logSportFromEvent}>
+          <input type="hidden" name="eventId" value={e.id} />
+          <button type="submit" className="btn-secondary w-full border-ok/40 bg-ok-soft">
+            ⚽ {e.title.trim()} als Sport eintragen
+          </button>
+        </form>
+      ))}
+
+      {todayEvents.length ? (
+        <section className="card py-2">
+          <h2 className="h2">Heute</h2>
+          <ul className="divide-y divide-line">
+            {todayEvents.map((e) => (
+              <EventRow key={e.id} event={e} day={status.day} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="card flex flex-col gap-2 xs:gap-3">
         <h2 className="h2">Diese Woche</h2>

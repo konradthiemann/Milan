@@ -73,6 +73,18 @@ export interface RuleData {
   slots: SlotLike[];
   marks: DayMarkLike[];
   penalties: PenaltyLike[];
+  /** Kalendertermine (Verabredungen, Ferien, ...). Optional fuer Altaufrufe. */
+  events?: CalendarEventLike[];
+}
+
+export interface CalendarEventLike {
+  day: string;
+  endDay: string;
+  kind: "APPOINTMENT" | "PLAYDATE_HOME" | "PLAYDATE_AWAY" | "SPORT" | "HOLIDAY";
+}
+
+function hasEvent(data: RuleData, day: string, kind: CalendarEventLike["kind"]): boolean {
+  return (data.events ?? []).some((e) => e.kind === kind && e.day <= day && e.endDay >= day);
 }
 
 // ---------------------------------------------------------------------------
@@ -214,7 +226,7 @@ export function blockWindows(day: string, data: RuleData): BlockWindow[] {
   const wd = weekday(day);
   const windows: BlockWindow[] = [];
 
-  if (!hasMark(data.marks, day, "NO_SCHOOL")) {
+  if (!hasMark(data.marks, day, "NO_SCHOOL") && !hasEvent(data, day, "HOLIDAY")) {
     for (const slot of data.slots.filter((x) => x.kind === "SCHOOL" && x.weekday === wd)) {
       const start = parseHHMM(slot.start);
       const end = parseHHMM(slot.end);
@@ -385,6 +397,9 @@ export function computeDayStatus(day: string, now: Date, data: RuleData): DaySta
   let dailyLimit = s.dailyScreenMin;
   let limitReason = "Tageslimit";
   const contexts = new Set(entries.map((e) => e.context));
+  // Verabredungen aus dem Kalender wirken wie der entsprechende Eintrags-Kontext.
+  if (hasEvent(data, day, "PLAYDATE_AWAY")) contexts.add("AT_FRIENDS");
+  if (hasEvent(data, day, "PLAYDATE_HOME")) contexts.add("PLAYDATE_HOME");
   if (contexts.has("AT_FRIENDS") && s.atFriendsMin < dailyLimit) {
     dailyLimit = s.atFriendsMin;
     limitReason = "Bei Freunden";
@@ -494,4 +509,21 @@ export function canStart(
     return { ok: false, reason: `Hörpause bis ${formatHHMM(minutesOfDay(status.audioBreakUntil))}` };
   }
   return { ok: true, maxMinutes: null };
+}
+
+/** Kulanz nach dem Timer-Alarm: so lange darf ausgeschaltet werden, ohne dass Ueberzeit zaehlt. */
+export const TIMER_GRACE_SECONDS = 60;
+
+/**
+ * Anzurechnende Minuten einer beendeten Timer-/Stoppuhr-Sitzung.
+ * Wird innerhalb von 60 s nach dem Alarm gestoppt, zaehlt nur die Zielzeit;
+ * danach zaehlt die gesamte Zeit (inklusive der ersten 60 s Ueberzeit).
+ */
+export function sessionMinutes(elapsedMs: number, targetMinutes: number | null): number {
+  const elapsedSec = Math.max(0, elapsedMs / 1000);
+  if (targetMinutes !== null) {
+    const targetSec = targetMinutes * 60;
+    if (elapsedSec >= targetSec && elapsedSec <= targetSec + TIMER_GRACE_SECONDS) return targetMinutes;
+  }
+  return Math.round(elapsedSec / 60);
 }

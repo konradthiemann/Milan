@@ -8,7 +8,8 @@ import {
   DEFAULT_SETTINGS,
   type Context,
   type EntryLike,
-  type RuleData
+  type RuleData,
+  sessionMinutes
 } from "./rules";
 import { addDays } from "./time";
 
@@ -211,5 +212,40 @@ describe("Sperrzeit-Anzeige", () => {
     const status = computeDayStatus(W1, at(W1, "16:00"), data({ slots }));
     expect(status.nextBlock?.reason).toBe("Bald Schlafenszeit");
     expect(status.nextBlock?.to).toBe(1440);
+  });
+});
+
+describe("Kalendertermine in der Regel-Engine", () => {
+  const slots = [{ weekday: 1, kind: "SCHOOL" as const, start: "08:00", end: "13:00" }];
+
+  it("Verabredung bei uns begrenzt auf 30 min, bei Freunden auf 60 min", () => {
+    const home = computeDayStatus(W1, at(W1, "15:00"), data({ events: [{ day: W1, endDay: W1, kind: "PLAYDATE_HOME" }] }));
+    expect(home.dailyLimit).toBe(30);
+    expect(home.limitReason).toBe("Verabredung zu Hause");
+    const away = computeDayStatus(W1, at(W1, "15:00"), data({ events: [{ day: W1, endDay: W1, kind: "PLAYDATE_AWAY" }] }));
+    expect(away.dailyLimit).toBe(60);
+  });
+
+  it("Ferien heben die Schulzeiten auf (auch mehrtaegig)", () => {
+    const events = [{ day: addDays(W1, -3), endDay: addDays(W1, 3), kind: "HOLIDAY" as const }];
+    const status = computeDayStatus(W1, at(W1, "10:00"), data({ slots, events }));
+    expect(status.screenBlockedReason).toBeNull();
+  });
+});
+
+describe("sessionMinutes — 60 s Kulanz nach dem Alarm", () => {
+  it("zaehlt nur die Zielzeit, wenn innerhalb von 60 s gestoppt", () => {
+    expect(sessionMinutes((30 * 60 + 59) * 1000, 30)).toBe(30);
+    expect(sessionMinutes(30 * 60 * 1000, 30)).toBe(30);
+  });
+
+  it("zaehlt die volle Zeit, sobald 60 s ueberschritten sind", () => {
+    expect(sessionMinutes((30 * 60 + 61) * 1000, 30)).toBe(31);
+    expect(sessionMinutes((30 * 60 + 150) * 1000, 30)).toBe(33);
+  });
+
+  it("rundet normal ohne Ziel oder vor dem Ziel", () => {
+    expect(sessionMinutes(20 * 1000, null)).toBe(0);
+    expect(sessionMinutes(10 * 60 * 1000 + 40_000, 30)).toBe(11);
   });
 });

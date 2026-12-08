@@ -7,7 +7,7 @@ import { TimerView } from "@/components/TimerView";
 import { CATEGORIES, CONTEXT_LABELS, getCategory } from "@/lib/categories";
 import { loadTodayStatus } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
-import { canStart } from "@/lib/rules";
+import { canStart, TIMER_GRACE_SECONDS } from "@/lib/rules";
 
 const PRESETS = [10, 15, 20, 30, 45, 60];
 
@@ -29,6 +29,7 @@ export default async function TimerPage({ searchParams }: { searchParams: FlashP
           pausedAt={session.pausedAt?.toISOString() ?? null}
           pausedMs={session.pausedMs}
           serverNow={new Date().toISOString()}
+          graceSeconds={TIMER_GRACE_SECONDS}
         >
           <div className="grid w-full grid-cols-2 gap-2">
             <form action={session.pausedAt ? resumeSession : pauseSession}>

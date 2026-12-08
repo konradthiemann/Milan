@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { hashPassword, verifyPassword } from "@/lib/auth";
+import { classifyEvent } from "@/lib/calendar";
+import { syncIcs } from "@/lib/calendarSync";
 import { categoryKind, isCategoryKey } from "@/lib/categories";
 import { prisma } from "@/lib/prisma";
 import { requireParent } from "@/lib/session";
@@ -220,4 +222,75 @@ export async function saveAccount(formData: FormData): Promise<void> {
     }
   });
   back("/eltern/einstellungen", "msg", "Zugangsdaten gespeichert.");
+}
+
+// ---------------------------------------------------------------------------
+// Termine
+
+const EVENT_KINDS_LIST = ["APPOINTMENT", "PLAYDATE_HOME", "PLAYDATE_AWAY", "SPORT", "HOLIDAY"] as const;
+
+const eventSchema = z
+  .object({
+    title: z.string().trim().min(1).max(200),
+    day: z.string().refine(isDayKey),
+    endDay: z.string().refine(isDayKey).optional(),
+    allDay: z.boolean(),
+    start: z.string().refine(isHHMM).optional(),
+    end: z.string().refine(isHHMM).optional(),
+    kind: z.enum([...EVENT_KINDS_LIST, "AUTO"])
+  })
+  .refine((e) => e.allDay || (e.start && e.end), "Uhrzeiten fehlen");
+
+export async function addEvent(formData: FormData): Promise<void> {
+  await requireParent();
+  const parsed = eventSchema.safeParse({
+    title: formData.get("title"),
+    day: formData.get("day"),
+    endDay: formData.get("endDay") || undefined,
+    allDay: formData.get("allDay") === "on",
+    start: formData.get("start") || undefined,
+    end: formData.get("end") || undefined,
+    kind: formData.get("kind") || "AUTO"
+  });
+  if (!parsed.success) back("/eltern/kalender", "err", "Bitte Titel, Datum und Uhrzeiten angeben.");
+  const e = parsed.data;
+  const endDay = e.endDay && e.endDay >= e.day ? e.endDay : e.day;
+  const kind = e.kind === "AUTO" ? classifyEvent(e.title, e.allDay) : e.kind;
+  await prisma.calendarEvent.create({
+    data: {
+      title: e.title,
+      day: e.day,
+      endDay,
+      allDay: e.allDay,
+      start: e.allDay ? null : e.start,
+      end: e.allDay ? null : e.end,
+      kind,
+      kindLocked: e.kind !== "AUTO",
+      source: "MANUAL"
+    }
+  });
+  back("/eltern/kalender", "msg", "Termin gespeichert.");
+}
+
+export async function deleteEvent(formData: FormData): Promise<void> {
+  await requireParent();
+  await prisma.calendarEvent.deleteMany({ where: { id: String(formData.get("id")) } });
+  back("/eltern/kalender", "msg", "Termin gelöscht.");
+}
+
+export async function setEventKind(formData: FormData): Promise<void> {
+  await requireParent();
+  const kind = z.enum(EVENT_KINDS_LIST).safeParse(formData.get("kind"));
+  if (!kind.success) back("/eltern/kalender", "err", "Unbekannte Art.");
+  await prisma.calendarEvent.updateMany({
+    where: { id: String(formData.get("id")) },
+    data: { kind: kind.data, kindLocked: true }
+  });
+  back("/eltern/kalender", "msg", "Art geändert.");
+}
+
+export async function syncCalendarNow(): Promise<void> {
+  await requireParent();
+  const result = await syncIcs();
+  back("/eltern/kalender", result.ok ? "msg" : "err", result.message);
 }
