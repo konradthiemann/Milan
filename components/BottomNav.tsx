@@ -14,7 +14,7 @@ const ITEMS = [
 export function BottomNav(): JSX.Element {
   const pathname = usePathname();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-nav border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
+    <nav className="fixed inset-x-0 bottom-0 z-nav border-t-2 border-edge bg-surface pb-[env(safe-area-inset-bottom)]">
       <ul className="mx-auto flex max-w-md">
         {ITEMS.map((item) => {
           const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -23,11 +23,18 @@ export function BottomNav(): JSX.Element {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-[2.75rem] flex-col items-center justify-center border-t-[3px] text-[0.6875rem] font-semibold xs:min-h-[3.25rem] ${
-                  active ? "border-brand bg-brand-soft text-brand" : "border-transparent text-ink-muted"
+                className={`flex min-h-[2.75rem] flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-extrabold xs:min-h-[3.25rem] ${
+                  active ? "text-ink" : "text-ink-muted"
                 }`}
               >
-                <span className="text-lg leading-none" aria-hidden>{item.icon}</span>
+                <span
+                  className={`flex h-[1.875rem] w-[2.5rem] items-center justify-center rounded-full text-lg leading-none ${
+                    active ? "border-2 border-edge bg-accent" : ""
+                  }`}
+                  aria-hidden
+                >
+                  {item.icon}
+                </span>
                 <span className="sr-only xs:not-sr-only">{item.label}</span>
               </Link>
             </li>

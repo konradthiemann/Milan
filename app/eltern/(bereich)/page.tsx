@@ -60,9 +60,9 @@ export default async function ParentDashboard({ searchParams }: { searchParams: 
 
       <section className="card">
         <h2 className="h2 mb-2">Wochen nach Kategorie</h2>
-        <div className="flex h-40 items-end gap-1.5">
+        <div className="flex h-40 items-end gap-1 xs:gap-1.5">
           {totals.map((w) => (
-            <div key={w.weekStart} className="flex h-full flex-1 flex-col items-center justify-end">
+            <div key={w.weekStart} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
               <div className="flex w-full flex-col-reverse overflow-hidden rounded-t" style={{ height: `${(Object.values(w.totals).reduce((a, b) => a + b, 0) / maxWeek) * 100}%` }}>
                 {CATEGORIES.map((c) =>
                   w.totals[c.key] ? (
@@ -118,9 +118,9 @@ export default async function ParentDashboard({ searchParams }: { searchParams: 
 
       <section className="card">
         <h2 className="h2 mb-2">Ø Bildschirm je Wochentag (30 Tage)</h2>
-        <div className="flex h-28 items-end gap-2">
+        <div className="flex h-28 items-end gap-1 xs:gap-2">
           {byWeekday.map((v, i) => (
-            <div key={i} className="flex h-full flex-1 flex-col items-center justify-end">
+            <div key={i} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
               <span className="text-[0.625rem] tabular text-ink-muted">{v}</span>
               <div className="w-full rounded-t" style={{ height: `${(v / maxWd) * 100}%`, background: v > data.settings.dailyScreenMin ? "rgb(var(--danger))" : "rgb(var(--brand))" }} />
               <span className="mt-1 text-[0.625rem]">{weekdayShort(i + 1)}</span>

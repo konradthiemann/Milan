@@ -22,8 +22,8 @@ export function ParentNav(): JSX.Element {
             <li key={i.href}>
               <Link
                 href={i.href}
-                className={`inline-flex min-h-[2.25rem] items-center rounded-full px-3 text-sm font-semibold ${
-                  active ? "bg-brand text-brand-on" : "bg-surface-2 text-ink"
+                className={`inline-flex min-h-[2.25rem] items-center rounded-full border-2 px-3 text-sm font-extrabold ${
+                  active ? "border-edge bg-accent text-ink" : "border-transparent bg-surface-2 text-ink-muted"
                 }`}
               >
                 {i.label}

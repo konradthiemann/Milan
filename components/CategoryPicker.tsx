@@ -15,7 +15,7 @@ export function CategoryPicker({ name = "category", defaultValue, kinds, disable
       {list.map((c, i) => {
         const reason = disabled[c.key];
         return (
-          <label key={c.key} className={reason ? "opacity-40" : ""} title={reason}>
+          <label key={c.key} className={reason ? "opacity-35 grayscale" : ""} title={reason}>
             <input
               type="radio"
               name={name}
@@ -26,7 +26,8 @@ export function CategoryPicker({ name = "category", defaultValue, kinds, disable
               required
             />
             <span
-              className="flex min-h-[3.75rem] flex-col items-center justify-center rounded-field border-2 border-line bg-surface px-0.5 text-center text-xs font-semibold leading-tight peer-checked:border-brand peer-checked:bg-brand-soft peer-focus-visible:ring-2 peer-focus-visible:ring-brand"
+              className="flex min-h-[3.75rem] flex-col items-center justify-center rounded-field border-2 border-line bg-surface px-0.5 text-center text-xs font-extrabold leading-tight text-ink peer-checked:border-edge peer-checked:bg-[rgb(var(--cat)/0.22)] peer-checked:shadow-sticker peer-focus-visible:ring-2 peer-focus-visible:ring-brand"
+              style={{ "--cat": `var(${c.color})` } as React.CSSProperties}
             >
               <span className="text-xl leading-tight">{c.icon}</span>
               {c.label}

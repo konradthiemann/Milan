@@ -88,17 +88,17 @@ export function TimerView(props: TimerViewProps): JSX.Element {
   }, [over, display, paused, props.label]);
 
   return (
-    <section className={`card flex flex-col items-center gap-2 py-4 xs:gap-3 xs:py-5 ${over ? "border-danger bg-danger-soft" : ""}`}>
-      <div className="text-sm font-semibold">
+    <section className={`card flex flex-col items-center gap-2 py-4 xs:gap-3 xs:py-5 ${over ? "bg-danger-soft" : ""}`}>
+      <div className="text-sm font-extrabold">
         {props.icon} {props.label} · {props.mode === "TIMER" ? "Timer" : "Stoppuhr"}
       </div>
-      <div className={`tabular text-5xl font-bold xs:text-6xl ${over ? "text-danger" : ""}`}>
+      <div className={`tabular text-5xl font-black xs:text-6xl ${over ? "text-danger" : ""}`}>
         {over && props.mode === "TIMER" ? "+" : ""}
         {fmt(over && props.mode === "TIMER" ? elapsed - (target ?? 0) : display)}
       </div>
       {over ? (
         <div className="text-center">
-          <p className="text-base font-bold text-danger">⏰ Zeit ist um — jetzt ausschalten und stoppen!</p>
+          <p className="text-base font-bold text-danger">⏰ Zeit ist um! Jetzt ausschalten und Stopp drücken.</p>
           <p className="text-xs font-semibold text-ink-muted">
             {inGrace ? `Noch ${graceLeft} s, ohne dass Zeit dazukommt` : "Überzeit wird jetzt mitgezählt"}
           </p>

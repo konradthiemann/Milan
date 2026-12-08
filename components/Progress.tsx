@@ -20,7 +20,7 @@ export function Progress({ label, icon, value, max, color = "--brand", mode = "g
   return (
     <div>
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2">
-        <span className="text-sm font-semibold">
+        <span className="text-sm font-bold">
           {icon ? <span className="mr-1">{icon}</span> : null}
           {label}
         </span>
@@ -29,8 +29,11 @@ export function Progress({ label, icon, value, max, color = "--brand", mode = "g
           {done ? " ✓" : ""}
         </span>
       </div>
-      <div className="h-2.5 overflow-hidden rounded-full bg-surface-2">
-        <div className="h-full rounded-full" style={{ width: `${pct}%`, background: `rgb(${fill})` }} />
+      <div className="h-3.5 overflow-hidden rounded-full border-2 border-edge bg-surface-2">
+        <div
+          className={`h-full ${pct < 100 ? "border-r-2 border-edge" : ""}`}
+          style={{ width: `${pct}%`, background: `rgb(${fill})`, display: pct > 0 ? undefined : "none" }}
+        />
       </div>
       {hint ? <p className="mt-1 text-xs text-ink-muted">{hint}</p> : null}
     </div>

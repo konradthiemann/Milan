@@ -182,7 +182,7 @@ export default async function ParentCalendarPage({ searchParams }: { searchParam
           {[1, 2, 3, 4, 5, 6, 7].map((wd) => (
             <label key={wd}>
               <input type="checkbox" name="weekday" value={wd} defaultChecked={wd <= 5} className="peer sr-only" />
-              <span className="flex min-h-[2.5rem] items-center justify-center rounded-field border-2 border-line text-xs font-bold peer-checked:border-brand peer-checked:bg-brand-soft">
+              <span className="choice min-h-[2.5rem] text-xs">
                 {weekdayShort(wd)}
               </span>
             </label>

@@ -11,6 +11,7 @@ import { eventsOnDay } from "@/lib/calendar";
 import { maybeSyncInBackground } from "@/lib/calendarSync";
 import { loadTodayStatus } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
+import { tipForDay } from "@/lib/tips";
 import { addDays, formatDuration, formatHHMM, minutesOfDay, parseHHMM, weekday, weekdayLong } from "@/lib/time";
 
 export default async function TodayPage({ searchParams }: { searchParams: FlashParams }): Promise<JSX.Element> {
@@ -41,6 +42,8 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
   const week = status.week;
   const nowMin = minutesOfDay(now);
   const blocked = Boolean(status.screenBlockedReason);
+  // Rot nur, wenn das Limit aufgebraucht ist. Eine Sperrzeit ist kein Fehler – dann grau.
+  const ringColor = status.remaining <= 0 ? "--danger" : blocked ? "--ink-faint" : status.remaining <= 15 ? "--c-sport" : "--brand";
 
   return (
     <>
@@ -56,12 +59,12 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
       {status.isMediaPause ? <Notice tone="danger">⛔ Heute ist Medienpause.</Notice> : null}
 
       <section className="card flex flex-col items-center gap-2 text-center xs:flex-row xs:gap-3 xs:text-left">
-        <Ring value={status.remaining} max={Math.max(status.dailyLimit, 1)} danger={blocked} size={112}>
-          <span className="tabular text-2xl font-bold leading-none">{status.remaining}</span>
-          <span className="text-[0.6875rem] text-ink-muted">min übrig</span>
+        <Ring value={status.remaining} max={Math.max(status.dailyLimit, 1)} color={ringColor} size={112}>
+          <span className="tabular text-[1.75rem] font-black leading-none">{status.remaining}</span>
+          <span className="text-[0.6875rem] font-bold text-ink-muted">min übrig</span>
         </Ring>
         <div className="flex min-w-0 flex-col gap-0.5 xs:gap-1">
-          <span className="text-xs font-semibold uppercase text-ink-muted">Bildschirm heute</span>
+          <span className="text-sm font-extrabold">Bildschirm heute</span>
           <span className="tabular text-sm">
             {formatDuration(status.dayUsed)} von {formatDuration(status.dailyLimit)}
           </span>
@@ -72,9 +75,9 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
             <span className="text-xs text-ink-muted">Limit: {status.limitReason}</span>
           ) : null}
           {blocked ? (
-            <span className="text-sm font-semibold text-danger">🚫 {status.screenBlockedReason}</span>
+            <span className="text-sm font-extrabold text-warning">⏸️ {status.screenBlockedReason}</span>
           ) : (
-            <span className="text-sm font-semibold text-ok">✅ Du darfst jetzt</span>
+            <span className="text-sm font-extrabold text-ok">✅ Du darfst jetzt</span>
           )}
           {!blocked && status.nextBlock ? (
             <span className="text-xs text-ink-muted">
@@ -127,6 +130,13 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
           <Notice tone="info">📓 Heute war Medientag — Tagebuch schreiben!</Notice>
         </Link>
       ) : null}
+      <aside className="flex gap-2 rounded-card border-2 border-dashed border-ink-faint px-3 py-2 text-sm">
+        <span aria-hidden>💡</span>
+        <p>
+          <span className="font-extrabold">Tipp: </span>
+          {tipForDay(status.day)}
+        </p>
+      </aside>
     </>
   );
 }

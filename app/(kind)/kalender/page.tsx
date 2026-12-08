@@ -81,7 +81,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: { d
 
       {marks.length || allDay.length ? (
         <section className="card py-2">
-          <h2 className="text-xs font-bold uppercase text-ink-muted">Ganzer Tag</h2>
+          <h2 className="text-sm font-extrabold">Ganzer Tag</h2>
           <ul className="divide-y divide-line">
             {marks.map((m) => (
               <li key={m.id} className="py-1 text-sm">

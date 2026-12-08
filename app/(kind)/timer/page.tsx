@@ -84,7 +84,7 @@ export default async function TimerPage({ searchParams }: { searchParams: FlashP
             ].map((m, i) => (
               <label key={m.v}>
                 <input type="radio" name="mode" value={m.v} defaultChecked={i === 0} className="peer sr-only" />
-                <span className="flex min-h-[2.75rem] items-center justify-center rounded-field border-2 border-line bg-surface text-sm font-semibold peer-checked:border-brand peer-checked:bg-brand-soft">
+                <span className="choice min-h-[2.75rem] text-sm">
                   {m.l}
                 </span>
               </label>
@@ -98,7 +98,7 @@ export default async function TimerPage({ searchParams }: { searchParams: FlashP
             {PRESETS.map((m) => (
               <label key={m}>
                 <input type="radio" name="minutes" value={m} defaultChecked={m === 30} className="peer sr-only" />
-                <span className="flex min-h-[2.75rem] items-center justify-center rounded-field border-2 border-line bg-surface text-sm font-semibold peer-checked:border-brand peer-checked:bg-brand-soft">
+                <span className="choice min-h-[2.75rem] text-sm">
                   {m} min
                 </span>
               </label>

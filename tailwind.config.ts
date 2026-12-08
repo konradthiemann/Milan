@@ -1,7 +1,6 @@
 import type { Config } from "tailwindcss";
 
-// Design-Token-System analog zu Doewe/Kassenbuch (bg/surface/ink/brand/...),
-// eigene Markenfarbe. Optimiert fuer ~4"-Displays (320–400 px Breite):
+// Design-Token-System (bg/surface/ink/brand/...), Look „Medien-Heft“ (siehe globals.css). Optimiert fuer ~4"-Displays (320–400 px Breite):
 // grosse Touch-Ziele, kompakte Typo, keine schweren Effekte.
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
@@ -17,6 +16,8 @@ const config: Config = {
           2: "rgb(var(--surface-2) / <alpha-value>)"
         },
         line: "rgb(var(--line) / <alpha-value>)",
+        edge: "rgb(var(--edge) / <alpha-value>)",
+        accent: "rgb(var(--accent) / <alpha-value>)",
         ink: {
           DEFAULT: "rgb(var(--ink) / <alpha-value>)",
           muted: "rgb(var(--ink-muted) / <alpha-value>)",
@@ -41,11 +42,15 @@ const config: Config = {
         }
       },
       fontFamily: {
-        sans: ["system-ui", "Segoe UI", "Roboto", "Helvetica", "Arial", "sans-serif"]
+        sans: ["var(--font-nunito)", "system-ui", "Segoe UI", "Roboto", "Helvetica", "Arial", "sans-serif"]
       },
       borderRadius: {
-        card: "0.875rem",
-        field: "0.625rem"
+        card: "1rem",
+        field: "0.75rem"
+      },
+      boxShadow: {
+        // harter „Sticker“-Schatten, kein Blur
+        sticker: "0 0.1875rem 0 rgb(var(--edge))"
       },
       zIndex: {
         header: "40",

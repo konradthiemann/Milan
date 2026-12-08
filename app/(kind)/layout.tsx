@@ -14,7 +14,7 @@ export default async function KidLayout({ children }: { children: React.ReactNod
       {session && cat ? (
         <Link
           href="/timer"
-          className="sticky top-0 z-header flex items-center justify-between gap-2 bg-brand px-2 py-1.5 xs:px-3 xs:py-2 text-sm font-semibold text-brand-on"
+          className="sticky top-0 z-header flex items-center justify-between gap-2 border-b-2 border-edge bg-accent px-2 py-1.5 text-sm font-extrabold text-ink xs:px-3 xs:py-2"
         >
           <span>
             {cat.icon} {cat.label} {session.pausedAt ? "pausiert" : "läuft"}

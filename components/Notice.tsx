@@ -4,12 +4,12 @@ interface NoticeProps {
 }
 
 const TONES = {
-  ok: "bg-ok-soft text-ink border-ok/30",
-  warning: "bg-warning-soft text-ink border-warning/30",
-  danger: "bg-danger-soft text-ink border-danger/30",
-  info: "bg-brand-soft text-ink border-brand/30"
+  ok: "bg-ok-soft",
+  warning: "bg-warning-soft",
+  danger: "bg-danger-soft",
+  info: "bg-brand-soft"
 };
 
 export function Notice({ tone = "info", children }: NoticeProps): JSX.Element {
-  return <div className={`rounded-field border px-3 py-2 text-sm ${TONES[tone]}`}>{children}</div>;
+  return <div className={`rounded-field border-2 border-edge px-3 py-2 text-sm font-semibold text-ink ${TONES[tone]}`}>{children}</div>;
 }

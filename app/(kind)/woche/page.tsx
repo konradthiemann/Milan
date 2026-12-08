@@ -23,7 +23,7 @@ export default async function WeekPage({ searchParams }: { searchParams: { w?: s
         <Link href={`/woche?w=${addDays(ws, -7)}`} className="btn-secondary px-3" aria-label="Vorherige Woche">
           ‹
         </Link>
-        <h1 className="h1">
+        <h1 className="text-center text-base font-black leading-tight">
           {formatDayShort(days[0])} – {formatDayShort(days[6])}
         </h1>
         {ws < weekStart(today) ? (
