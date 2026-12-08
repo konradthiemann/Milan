@@ -28,14 +28,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Fla
       <Flash {...searchParams} />
       <form action={saveSettings} className="card flex flex-col gap-2">
         <h2 className="h2">Regeln (Minuten)</h2>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 xs:grid-cols-2">
           {FIELDS.map((f) => (
             <label key={f.key} className="text-xs text-ink-muted">
               {f.label}
               <input name={f.key} type="number" min={0} max={3000} defaultValue={settings[f.key]} className="field" required />
             </label>
           ))}
-          <label className="col-span-2 text-xs text-ink-muted">
+          <label className="xs:col-span-2 text-xs text-ink-muted">
             Wochen-Kette (Kürzung/Nachholen) zählt ab Woche
             <input name="trackingStartWeek" type="date" defaultValue={settings.trackingStartWeek ?? ""} className="field" />
           </label>
@@ -46,7 +46,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Fla
       <form action={saveAccount} className="card flex flex-col gap-2">
         <h2 className="h2">Zugang</h2>
         <p className="text-xs text-ink-muted">Leere Felder bleiben unverändert.</p>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 xs:grid-cols-2">
           <label className="text-xs text-ink-muted">
             Name
             <input name="childName" defaultValue={account?.childName ?? ""} className="field" />
@@ -63,7 +63,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Fla
             Neues Eltern-Passwort
             <input name="parentPassword" type="password" autoComplete="new-password" className="field" />
           </label>
-          <label className="col-span-2 text-xs text-ink-muted">
+          <label className="xs:col-span-2 text-xs text-ink-muted">
             Aktuelles Eltern-Passwort (zur Bestätigung)
             <input name="currentParentPassword" type="password" autoComplete="current-password" className="field" required />
           </label>

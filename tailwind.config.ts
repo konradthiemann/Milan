@@ -8,6 +8,8 @@ const config: Config = {
   darkMode: "media",
   theme: {
     extend: {
+      // Kompakt-Layout fuer Mini-Displays (220 px): Basis = kompakt, ab `xs` = normal.
+      screens: { xs: "280px" },
       colors: {
         bg: "rgb(var(--bg) / <alpha-value>)",
         surface: {

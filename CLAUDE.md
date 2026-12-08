@@ -29,6 +29,9 @@ lib/auth.ts        HMAC-Cookies + PBKDF2 (Web Crypto, Edge-tauglich)
 - Regeländerungen zuerst in `lib/rules.ts` + Test, dann UI.
 - Zod an allen Systemgrenzen (Server Actions).
 - Neue Features PWA-/TWA-kompatibel halten (siehe `docs/play-store.md`).
+- Zielauflösung 220 × 384 px (Player). Größen nur in `rem` (keine `[..px]`), unter
+  280 px ist die Root-Schrift 13 px. Tailwind-Breakpoint `xs` (≥ 280 px) = normales
+  Layout, ohne Präfix = Kompakt-Layout. Mit Playwright bei 220 × 384 prüfen.
 
 ## Quality-Gates
 `npm run lint && npm run typecheck && npm test` müssen grün sein.

@@ -56,7 +56,7 @@ export default async function ParentDashboard(): Promise<JSX.Element> {
                   ) : null
                 )}
               </div>
-              <span className="mt-1 text-[10px] text-ink-muted">{w.weekStart.slice(8, 10)}.{w.weekStart.slice(5, 7)}</span>
+              <span className="mt-1 text-[0.625rem] text-ink-muted">{w.weekStart.slice(8, 10)}.{w.weekStart.slice(5, 7)}</span>
             </div>
           ))}
         </div>
@@ -99,7 +99,7 @@ export default async function ParentDashboard(): Promise<JSX.Element> {
             ))}
           </tbody>
         </table>
-        <p className="mt-1 text-[11px] text-ink-muted">Minuten. ↓ = gekürzt (verfehlte Ziele oder Strafe). Aktuelle Woche läuft noch.</p>
+        <p className="mt-1 text-[0.6875rem] text-ink-muted">Minuten. ↓ = gekürzt (verfehlte Ziele oder Strafe). Aktuelle Woche läuft noch.</p>
       </section>
 
       <section className="card">
@@ -107,9 +107,9 @@ export default async function ParentDashboard(): Promise<JSX.Element> {
         <div className="flex h-28 items-end gap-2">
           {byWeekday.map((v, i) => (
             <div key={i} className="flex h-full flex-1 flex-col items-center justify-end">
-              <span className="text-[10px] tabular text-ink-muted">{v}</span>
+              <span className="text-[0.625rem] tabular text-ink-muted">{v}</span>
               <div className="w-full rounded-t" style={{ height: `${(v / maxWd) * 100}%`, background: v > data.settings.dailyScreenMin ? "rgb(var(--danger))" : "rgb(var(--brand))" }} />
-              <span className="mt-1 text-[10px]">{weekdayShort(i + 1)}</span>
+              <span className="mt-1 text-[0.625rem]">{weekdayShort(i + 1)}</span>
             </div>
           ))}
         </div>
@@ -122,7 +122,7 @@ export default async function ParentDashboard(): Promise<JSX.Element> {
             <div key={h} className="flex-1 rounded-t bg-brand" style={{ height: `${(v / maxHour) * 100}%`, opacity: v ? 1 : 0.15, minHeight: 2 }} title={`${h} Uhr: ${v} min`} />
           ))}
         </div>
-        <div className="mt-1 flex justify-between text-[10px] text-ink-muted">
+        <div className="mt-1 flex justify-between text-[0.625rem] text-ink-muted">
           <span>0</span>
           <span>6</span>
           <span>12</span>

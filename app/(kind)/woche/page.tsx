@@ -31,7 +31,7 @@ export default async function WeekPage({ searchParams }: { searchParams: { w?: s
             ›
           </Link>
         ) : (
-          <span className="w-[44px]" />
+          <span className="w-[2.75rem]" />
         )}
       </header>
 

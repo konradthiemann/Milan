@@ -19,7 +19,7 @@ export default async function ParentEntriesPage({ searchParams }: { searchParams
       <Flash {...searchParams} />
       <form action={parentAddEntry} className="card flex flex-col gap-2">
         <h2 className="h2">Eintrag hinzufügen (z. B. gemeinsame Zeit)</h2>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 xs:grid-cols-2">
           <select name="category" className="field" defaultValue="streaming" aria-label="Kategorie">
             {CATEGORIES.map((c) => (
               <option key={c.key} value={c.key}>

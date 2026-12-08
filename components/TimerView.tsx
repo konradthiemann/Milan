@@ -84,11 +84,11 @@ export function TimerView(props: TimerViewProps): JSX.Element {
   }, [over, display, paused, props.label]);
 
   return (
-    <section className={`card flex flex-col items-center gap-3 py-5 ${over ? "border-danger bg-danger-soft" : ""}`}>
+    <section className={`card flex flex-col items-center gap-2 py-4 xs:gap-3 xs:py-5 ${over ? "border-danger bg-danger-soft" : ""}`}>
       <div className="text-sm font-semibold">
         {props.icon} {props.label} · {props.mode === "TIMER" ? "Timer" : "Stoppuhr"}
       </div>
-      <div className={`tabular text-6xl font-bold ${over ? "text-danger" : ""}`}>
+      <div className={`tabular text-5xl font-bold xs:text-6xl ${over ? "text-danger" : ""}`}>
         {over && props.mode === "TIMER" ? "+" : ""}
         {fmt(over && props.mode === "TIMER" ? elapsed - (target ?? 0) : display)}
       </div>

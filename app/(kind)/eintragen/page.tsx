@@ -28,7 +28,7 @@ export default function AddEntryPage({ searchParams }: { searchParams: FlashPara
             {PRESETS.map((m) => (
               <label key={m}>
                 <input type="radio" name="minutes" value={m} defaultChecked={m === 30} className="peer sr-only" />
-                <span className="flex min-h-[44px] items-center justify-center rounded-field border-2 border-line bg-surface text-sm font-semibold peer-checked:border-brand peer-checked:bg-brand-soft">
+                <span className="flex min-h-[2.75rem] items-center justify-center rounded-field border-2 border-line bg-surface text-sm font-semibold peer-checked:border-brand peer-checked:bg-brand-soft">
                   {m} min
                 </span>
               </label>
@@ -37,7 +37,7 @@ export default function AddEntryPage({ searchParams }: { searchParams: FlashPara
           <input name="minutesCustom" type="number" inputMode="numeric" min={1} max={600} placeholder="oder eigene Minuten" className="field mt-2" />
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 xs:grid-cols-2">
           <div>
             <label className="label" htmlFor="day">Tag</label>
             <select id="day" name="day" className="field" defaultValue={today}>

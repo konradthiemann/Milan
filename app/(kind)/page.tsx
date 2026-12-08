@@ -20,7 +20,7 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
 
   return (
     <>
-      <header className="flex items-baseline justify-between">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-2">
         <h1 className="h1">Hallo {account?.childName ?? "Milan"} 👋</h1>
         <span className="text-xs text-ink-muted">
           {weekdayLong(weekday(status.day))}, {formatHHMM(nowMin)}
@@ -31,12 +31,12 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
       {status.isSick ? <Notice tone="warning">🤒 Gute Besserung! Heute kein Zocken.</Notice> : null}
       {status.isMediaPause ? <Notice tone="danger">⛔ Heute ist Medienpause.</Notice> : null}
 
-      <section className="card flex items-center gap-3">
-        <Ring value={status.remaining} max={Math.max(status.dailyLimit, 1)} danger={blocked}>
+      <section className="card flex flex-col items-center gap-2 text-center xs:flex-row xs:gap-3 xs:text-left">
+        <Ring value={status.remaining} max={Math.max(status.dailyLimit, 1)} danger={blocked} size={112}>
           <span className="tabular text-2xl font-bold leading-none">{status.remaining}</span>
-          <span className="text-[11px] text-ink-muted">min übrig</span>
+          <span className="text-[0.6875rem] text-ink-muted">min übrig</span>
         </Ring>
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-0.5 xs:gap-1">
           <span className="text-xs font-semibold uppercase text-ink-muted">Bildschirm heute</span>
           <span className="tabular text-sm">
             {formatDuration(status.dayUsed)} von {formatDuration(status.dailyLimit)}
@@ -69,7 +69,7 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
         </Link>
       </div>
 
-      <section className="card flex flex-col gap-3">
+      <section className="card flex flex-col gap-2 xs:gap-3">
         <h2 className="h2">Diese Woche</h2>
         <Progress label="Bildschirm" icon="📺" value={week.screenUsed} max={week.budget} mode="limit" color="--brand" />
         {week.reductionReasons.length || week.manualPenalty ? (
@@ -98,9 +98,9 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
           <h2 className="h2 mb-2">Sperrzeiten heute</h2>
           <ul className="flex flex-col gap-1 text-sm">
             {upcoming.map((w) => (
-              <li key={`${w.from}-${w.reason}`} className="flex justify-between gap-2">
+              <li key={`${w.from}-${w.reason}`} className="flex flex-wrap justify-between gap-x-2">
                 <span>{w.reason}</span>
-                <span className="tabular text-ink-muted">
+                <span className="tabular whitespace-nowrap text-ink-muted">
                   {formatHHMM(w.from)}–{w.to >= 1440 ? "24:00" : formatHHMM(w.to)}
                 </span>
               </li>

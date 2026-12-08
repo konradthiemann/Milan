@@ -38,7 +38,7 @@ export default async function ParentCalendarPage({ searchParams }: { searchParam
           {[1, 2, 3, 4, 5, 6, 7].map((wd) => (
             <label key={wd}>
               <input type="checkbox" name="weekday" value={wd} defaultChecked={wd <= 5} className="peer sr-only" />
-              <span className="flex min-h-[40px] items-center justify-center rounded-field border-2 border-line text-xs font-bold peer-checked:border-brand peer-checked:bg-brand-soft">
+              <span className="flex min-h-[2.5rem] items-center justify-center rounded-field border-2 border-line text-xs font-bold peer-checked:border-brand peer-checked:bg-brand-soft">
                 {weekdayShort(wd)}
               </span>
             </label>
@@ -48,7 +48,7 @@ export default async function ParentCalendarPage({ searchParams }: { searchParam
           <option value="SCHOOL">🏫 Schule (Beginn–Ende)</option>
           <option value="SLEEP">🌙 Schlafen (Schlafenszeit–Aufstehen am Folgetag)</option>
         </select>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 xs:grid-cols-2">
           <input name="start" type="time" className="field" defaultValue="08:00" required aria-label="Beginn" />
           <input name="end" type="time" className="field" defaultValue="13:00" required aria-label="Ende" />
         </div>

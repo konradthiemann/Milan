@@ -19,12 +19,12 @@ export function Progress({ label, icon, value, max, color = "--brand", mode = "g
   const fill = over ? "var(--danger)" : `var(${color})`;
   return (
     <div>
-      <div className="mb-1 flex items-baseline justify-between gap-2">
+      <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2">
         <span className="text-sm font-semibold">
           {icon ? <span className="mr-1">{icon}</span> : null}
           {label}
         </span>
-        <span className={`tabular text-xs ${over ? "font-bold text-danger" : done ? "font-bold text-ok" : "text-ink-muted"}`}>
+        <span className={`tabular whitespace-nowrap text-xs ${over ? "font-bold text-danger" : done ? "font-bold text-ok" : "text-ink-muted"}`}>
           {formatDuration(value)} / {formatDuration(max)}
           {done ? " ✓" : ""}
         </span>

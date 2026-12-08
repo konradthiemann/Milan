@@ -43,7 +43,7 @@ export default async function PenaltiesPage({ searchParams }: { searchParams: Fl
                     <input type="hidden" name="kind" value="MEDIA_PAUSE" />
                     <input type="hidden" name="note" value={v.rule} />
                     <input type="hidden" name="redirectTo" value="/eltern/strafen" />
-                    <SubmitButton variant="secondary" className="min-h-[36px] px-2 text-xs">
+                    <SubmitButton variant="secondary" className="min-h-[2.25rem] px-2 text-xs">
                       ⛔ Pause {formatDayShort(next)}
                     </SubmitButton>
                   </form>
@@ -56,10 +56,10 @@ export default async function PenaltiesPage({ searchParams }: { searchParams: Fl
 
       <form action={addPenalty} className="card flex flex-col gap-2">
         <h2 className="h2">Wochen-Medienzeit kürzen</h2>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 xs:grid-cols-2">
           <input name="minutes" type="number" min={1} max={3000} defaultValue={60} className="field" required aria-label="Minuten" />
           <input name="day" type="date" defaultValue={today} className="field" required aria-label="Woche (beliebiger Tag)" />
-          <input name="reason" placeholder="Grund" className="field col-span-2" required aria-label="Grund" />
+          <input name="reason" placeholder="Grund" className="field xs:col-span-2" required aria-label="Grund" />
         </div>
         <SubmitButton>Kürzen</SubmitButton>
       </form>

@@ -22,12 +22,13 @@ export function BottomNav(): JSX.Element {
             <li key={item.href} className="flex-1">
               <Link
                 href={item.href}
-                className={`flex min-h-[52px] flex-col items-center justify-center text-[11px] font-semibold ${
-                  active ? "text-brand" : "text-ink-muted"
+                aria-current={active ? "page" : undefined}
+                className={`flex min-h-[2.75rem] flex-col items-center justify-center border-t-[3px] text-[0.6875rem] font-semibold xs:min-h-[3.25rem] ${
+                  active ? "border-brand bg-brand-soft text-brand" : "border-transparent text-ink-muted"
                 }`}
               >
-                <span className="text-lg leading-none">{item.icon}</span>
-                {item.label}
+                <span className="text-lg leading-none" aria-hidden>{item.icon}</span>
+                <span className="sr-only xs:not-sr-only">{item.label}</span>
               </Link>
             </li>
           );

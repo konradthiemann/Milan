@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }): JSX.Element {
   return (
     <html lang="de">
-      <body className="font-sans text-[15px] antialiased">
+      <body className="font-sans text-[0.9375rem] antialiased">
         {children}
         <ServiceWorker />
       </body>

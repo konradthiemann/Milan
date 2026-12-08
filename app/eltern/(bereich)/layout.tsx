@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default function ParentLayout({ children }: { children: React.ReactNode }): JSX.Element {
   return (
     <div className="mx-auto min-h-screen max-w-2xl">
-      <header className="sticky top-0 z-header flex items-center justify-between border-b border-line bg-surface px-3 py-2">
+      <header className="sticky top-0 z-header flex items-center justify-between border-b border-line bg-surface px-2 py-1.5 xs:px-3 xs:py-2">
         <Link href="/" className="text-sm font-semibold text-brand">
           ‹ App
         </Link>
@@ -19,7 +19,7 @@ export default function ParentLayout({ children }: { children: React.ReactNode }
           </button>
         </form>
       </header>
-      <main className="flex flex-col gap-3 p-3">
+      <main className="flex flex-col gap-2 p-2 xs:gap-3 xs:p-3">
         <ParentNav />
         {children}
       </main>

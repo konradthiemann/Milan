@@ -10,19 +10,19 @@ export default async function KidLayout({ children }: { children: React.ReactNod
   const session = await prisma.activeSession.findUnique({ where: { id: 1 } });
   const cat = session ? getCategory(session.category) : null;
   return (
-    <div className="mx-auto min-h-screen max-w-md pb-[72px]">
+    <div className="mx-auto min-h-screen max-w-md pb-[3.5rem] xs:pb-[4.5rem]">
       {session && cat ? (
         <Link
           href="/timer"
-          className="sticky top-0 z-header flex items-center justify-between bg-brand px-3 py-2 text-sm font-semibold text-brand-on"
+          className="sticky top-0 z-header flex items-center justify-between gap-2 bg-brand px-2 py-1.5 xs:px-3 xs:py-2 text-sm font-semibold text-brand-on"
         >
           <span>
             {cat.icon} {cat.label} {session.pausedAt ? "pausiert" : "läuft"}
           </span>
-          <span>Zum Timer →</span>
+          <span className="whitespace-nowrap">Timer →</span>
         </Link>
       ) : null}
-      <main className="flex flex-col gap-3 p-3">{children}</main>
+      <main className="flex flex-col gap-2 p-2 xs:gap-3 xs:p-3">{children}</main>
       <BottomNav />
     </div>
   );

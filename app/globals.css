@@ -56,7 +56,16 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  font-size: 16px;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Mini-Displays (z. B. 220 x 384 px): alles rem-basiert, daher skaliert die
+   ganze Oberflaeche mit der Root-Schriftgroesse. */
+@media (max-width: 279px) {
+  html {
+    font-size: 13px;
+  }
 }
 
 body {
@@ -66,10 +75,10 @@ body {
 
 @layer components {
   .card {
-    @apply rounded-card border border-line bg-surface p-3;
+    @apply rounded-card border border-line bg-surface p-2.5 xs:p-3;
   }
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-field px-4 text-[15px] font-semibold active:opacity-80 disabled:opacity-40;
+    @apply inline-flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-field px-3 xs:gap-2 xs:px-4 text-[0.9375rem] font-semibold active:opacity-80 disabled:opacity-40;
   }
   .btn-primary {
     @apply btn bg-brand text-brand-on;
@@ -81,7 +90,7 @@ body {
     @apply btn bg-danger text-white;
   }
   .field {
-    @apply min-h-[44px] w-full rounded-field border border-line bg-surface px-3 text-[16px] text-ink;
+    @apply min-h-[2.75rem] w-full min-w-0 rounded-field border border-line bg-surface px-2.5 xs:px-3 text-[1rem] text-ink;
   }
   .label {
     @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-muted;

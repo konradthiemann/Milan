@@ -11,7 +11,7 @@ interface CategoryPickerProps {
 export function CategoryPicker({ name = "category", defaultValue, kinds, disabled = {} }: CategoryPickerProps): JSX.Element {
   const list = kinds ? CATEGORIES.filter((c) => kinds.includes(c.kind)) : CATEGORIES;
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="grid grid-cols-3 gap-1.5 xs:gap-2">
       {list.map((c, i) => {
         const reason = disabled[c.key];
         return (
@@ -26,7 +26,7 @@ export function CategoryPicker({ name = "category", defaultValue, kinds, disable
               required
             />
             <span
-              className="flex min-h-[60px] flex-col items-center justify-center rounded-field border-2 border-line bg-surface text-xs font-semibold peer-checked:border-brand peer-checked:bg-brand-soft peer-focus-visible:ring-2 peer-focus-visible:ring-brand"
+              className="flex min-h-[3.75rem] flex-col items-center justify-center rounded-field border-2 border-line bg-surface px-0.5 text-center text-xs font-semibold leading-tight peer-checked:border-brand peer-checked:bg-brand-soft peer-focus-visible:ring-2 peer-focus-visible:ring-brand"
             >
               <span className="text-xl leading-tight">{c.icon}</span>
               {c.label}
