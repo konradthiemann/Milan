@@ -1,0 +1,138 @@
+// Milan — Medienzeit-/Habit-Tracker. Single-Family-App: genau ein Kind-Account
+// (Singleton id=1) mit separatem Eltern-Passwort. Tage werden als lokaler
+// Datums-String "YYYY-MM-DD" (Europe/Berlin) gespeichert, Wochen starten Montag.
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum EntrySource {
+  MANUAL
+  TIMER
+  STOPWATCH
+}
+
+enum EntryContext {
+  NORMAL
+  PLAYDATE_HOME // Verabredung zu Hause: max. 30 min
+  AT_FRIENDS // bei Freunden: max. 60 min
+  JOINT // gemeinsame Medienzeit: zaehlt nicht aufs Limit
+  SPORT_EVENT // Sportuebertragung: darf laenger, zaehlt voll
+}
+
+enum Actor {
+  CHILD
+  PARENT
+}
+
+enum SlotKind {
+  SCHOOL
+  SLEEP
+}
+
+enum DayMarkKind {
+  SICK // krank: kein Zocken, Sportziel anteilig ausgesetzt
+  MEDIA_PAUSE // Medienpause (z. B. nach Regelverstoss)
+  NO_SCHOOL // Ferien/Feiertag: Schulzeiten des Wochentags entfallen
+}
+
+model Account {
+  id                 Int      @id @default(1)
+  childName          String
+  username           String   @unique
+  passwordHash       String
+  parentPasswordHash String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+/// Alle Regel-Parameter in Minuten. Defaults = "Milans Regeln" aus Notion.
+model Settings {
+  id                   Int      @id @default(1)
+  weeklyScreenMin      Int      @default(300)
+  dailyScreenMin       Int      @default(60)
+  playdateHomeMin      Int      @default(30)
+  atFriendsMin         Int      @default(60)
+  jointDayExtraMin     Int      @default(30)
+  audioBreakAfterMin   Int      @default(60)
+  audioBreakMin        Int      @default(15)
+  afterSchoolBlockMin  Int      @default(60)
+  beforeBedBlockMin    Int      @default(60)
+  afterWakeBlockMin    Int      @default(30)
+  weeklySportGoalMin   Int      @default(210)
+  weeklyReadingGoalMin Int      @default(150)
+  missedGoalPenaltyMin Int      @default(60)
+  /// Ab dieser Woche (Montag, YYYY-MM-DD) wird die Wochen-Kette (Kuerzungen/Nachholen) berechnet.
+  trackingStartWeek    String?
+  updatedAt            DateTime @updatedAt
+}
+
+model Entry {
+  id        String       @id @default(cuid())
+  category  String
+  day       String
+  startedAt DateTime
+  minutes   Int
+  context   EntryContext @default(NORMAL)
+  source    EntrySource  @default(MANUAL)
+  note      String?
+  createdBy Actor        @default(CHILD)
+  createdAt DateTime     @default(now())
+
+  @@index([day])
+}
+
+/// Hoechstens ein laufender Timer/Stoppuhr (id=1), serverseitig, damit er
+/// Geraete-Standby und Reloads ueberlebt.
+model ActiveSession {
+  id            Int          @id @default(1)
+  category      String
+  mode          EntrySource
+  context       EntryContext @default(NORMAL)
+  targetMinutes Int?
+  startedAt     DateTime
+  pausedAt      DateTime?
+  pausedMs      Int          @default(0)
+}
+
+model ScheduleSlot {
+  id      String   @id @default(cuid())
+  weekday Int // 1 = Montag ... 7 = Sonntag
+  kind    SlotKind
+  start   String // "HH:MM"; bei SLEEP = Schlafenszeit
+  end     String // "HH:MM"; bei SLEEP = Aufstehzeit (Folgetag)
+
+  @@index([weekday])
+}
+
+model DayMark {
+  id   String      @id @default(cuid())
+  day  String
+  kind DayMarkKind
+  note String?
+
+  @@unique([day, kind])
+}
+
+/// Manuelle Kuerzung der Wochen-Medienzeit durch die Eltern.
+model Penalty {
+  id        String   @id @default(cuid())
+  weekStart String
+  minutes   Int
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@index([weekStart])
+}
+
+model DiaryEntry {
+  id        String   @id @default(cuid())
+  day       String   @unique
+  text      String
+  updatedAt DateTime @updatedAt
+}

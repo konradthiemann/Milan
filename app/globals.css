@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 245 247 252;
+  --surface: 255 255 255;
+  --surface-2: 236 240 248;
+  --line: 222 227 238;
+  --ink: 22 27 45;
+  --ink-muted: 80 89 115;
+  --ink-faint: 145 152 172;
+
+  --brand: 79 70 229;
+  --brand-soft: 224 231 255;
+  --brand-on: 255 255 255;
+
+  --ok: 22 163 74;
+  --ok-soft: 220 252 231;
+  --warning: 202 138 4;
+  --warning-soft: 254 249 195;
+  --danger: 220 38 38;
+  --danger-soft: 254 226 226;
+
+  /* Kategorien */
+  --c-switch: 239 68 68;
+  --c-streaming: 249 115 22;
+  --c-anton: 168 85 247;
+  --c-audio: 14 165 233;
+  --c-reading: 34 197 94;
+  --c-sport: 234 179 8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: 12 14 24;
+    --surface: 24 27 42;
+    --surface-2: 34 38 58;
+    --line: 50 56 82;
+    --ink: 240 242 250;
+    --ink-muted: 170 177 200;
+    --ink-faint: 110 117 140;
+
+    --brand: 129 140 248;
+    --brand-soft: 40 42 90;
+    --brand-on: 12 14 24;
+
+    --ok: 74 222 128;
+    --ok-soft: 20 60 40;
+    --warning: 250 204 21;
+    --warning-soft: 66 52 10;
+    --danger: 248 113 113;
+    --danger-soft: 70 20 20;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: rgb(var(--bg));
+  color: rgb(var(--ink));
+}
+
+@layer components {
+  .card {
+    @apply rounded-card border border-line bg-surface p-3;
+  }
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-field px-4 text-[15px] font-semibold active:opacity-80 disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply btn bg-brand text-brand-on;
+  }
+  .btn-secondary {
+    @apply btn border border-line bg-surface-2 text-ink;
+  }
+  .btn-danger {
+    @apply btn bg-danger text-white;
+  }
+  .field {
+    @apply min-h-[44px] w-full rounded-field border border-line bg-surface px-3 text-[16px] text-ink;
+  }
+  .label {
+    @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-muted;
+  }
+  .h1 {
+    @apply text-lg font-bold;
+  }
+  .h2 {
+    @apply text-sm font-bold uppercase tracking-wide text-ink-muted;
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
