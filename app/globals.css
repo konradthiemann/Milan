@@ -106,3 +106,8 @@ body {
 .tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* Timer starten: Dauer nur bei „Timer“ zeigen (ohne JS; ohne :has-Support bleibt sie sichtbar). */
+.timer-form:has(input[name="mode"][value="STOPWATCH"]:checked) .timer-only {
+  display: none;
+}

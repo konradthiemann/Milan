@@ -69,7 +69,7 @@ export default async function TimerPage({ searchParams }: { searchParams: FlashP
       ) : (
         <Notice tone="info">📺 Bildschirm jetzt max. {status.maxScreenStartMinutes} min</Notice>
       )}
-      <form action={startSession} className="flex flex-col gap-3">
+      <form action={startSession} className="timer-form flex flex-col gap-3">
         <div>
           <span className="label">Was machst du?</span>
           <CategoryPicker disabled={disabled} defaultValue={firstAllowed} />
@@ -92,8 +92,8 @@ export default async function TimerPage({ searchParams }: { searchParams: FlashP
           </div>
         </div>
 
-        <div>
-          <span className="label">Wie lange? (nur Timer)</span>
+        <div className="timer-only">
+          <span className="label">Wie lange?</span>
           <div className="grid grid-cols-3 gap-2">
             {PRESETS.map((m) => (
               <label key={m}>
