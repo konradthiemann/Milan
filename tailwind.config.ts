@@ -1,6 +1,6 @@
 import type { Config } from "tailwindcss";
 
-// Design-Token-System (bg/surface/ink/brand/...), Look „Medien-Heft“ (siehe globals.css). Optimiert fuer ~4"-Displays (320–400 px Breite):
+// Design-Token-System (bg/surface/ink/brand/...), heller, ruhiger Look (siehe globals.css). Optimiert fuer ~4"-Displays (320–400 px Breite):
 // grosse Touch-Ziele, kompakte Typo, keine schweren Effekte.
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
@@ -49,8 +49,10 @@ const config: Config = {
         field: "0.75rem"
       },
       boxShadow: {
-        // harter „Sticker“-Schatten, kein Blur
-        sticker: "0 0.1875rem 0 rgb(var(--edge))"
+        // harte, helle Schatten ohne Blur (billig zu zeichnen)
+        soft: "0 0.125rem 0 rgb(var(--edge))",
+        press: "0 0.1875rem 0 rgb(var(--edge))",
+        "press-brand": "0 0.1875rem 0 rgb(var(--brand-deep))"
       },
       zIndex: {
         header: "40",

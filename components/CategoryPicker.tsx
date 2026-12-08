@@ -26,7 +26,7 @@ export function CategoryPicker({ name = "category", defaultValue, kinds, disable
               required
             />
             <span
-              className="flex min-h-[3.75rem] flex-col items-center justify-center rounded-field border-2 border-line bg-surface px-0.5 text-center text-xs font-extrabold leading-tight text-ink peer-checked:border-edge peer-checked:bg-[rgb(var(--cat)/0.22)] peer-checked:shadow-sticker peer-focus-visible:ring-2 peer-focus-visible:ring-brand"
+              className="flex min-h-[3.75rem] flex-col items-center justify-center rounded-field border-2 border-line bg-surface px-0.5 text-center text-xs font-bold leading-tight text-ink peer-checked:border-[rgb(var(--cat))] peer-checked:bg-[rgb(var(--cat)/0.14)] peer-focus-visible:ring-2 peer-focus-visible:ring-brand"
               style={{ "--cat": `var(${c.color})` } as React.CSSProperties}
             >
               <span className="text-xl leading-tight">{c.icon}</span>

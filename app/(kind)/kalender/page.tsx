@@ -61,14 +61,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: { d
   return (
     <>
       <header className="flex items-center justify-between gap-2">
-        <Link href={`/kalender?d=${addDays(day, -1)}`} className="btn-secondary px-3" aria-label="Vorheriger Tag">
+        <Link href={`/kalender?d=${addDays(day, -1)}`} className="btn-secondary h-[2.5rem] min-h-0 w-[2.5rem] shrink-0 px-0 text-lg" aria-label="Vorheriger Tag">
           ‹
         </Link>
         <div className="min-w-0 text-center">
           <h1 className="h1 leading-tight">{label ?? weekdayLong(wd)}</h1>
           <p className="text-xs text-ink-muted">{label ? `${weekdayLong(wd)}, ` : ""}{formatDayShort(day).slice(3)}</p>
         </div>
-        <Link href={`/kalender?d=${addDays(day, 1)}`} className="btn-secondary px-3" aria-label="Nächster Tag">
+        <Link href={`/kalender?d=${addDays(day, 1)}`} className="btn-secondary h-[2.5rem] min-h-0 w-[2.5rem] shrink-0 px-0 text-lg" aria-label="Nächster Tag">
           ›
         </Link>
       </header>

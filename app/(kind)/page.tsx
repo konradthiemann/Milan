@@ -48,7 +48,7 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
   return (
     <>
       <header className="flex flex-wrap items-baseline justify-between gap-x-2">
-        <h1 className="h1">Hallo {account?.childName ?? "Milan"} 👋</h1>
+        <h1 className="h1">Hallo {account?.childName ?? "Milan"}</h1>
         <span className="text-xs text-ink-muted">
           {weekdayLong(weekday(status.day))}, {formatHHMM(nowMin)}
         </span>
@@ -130,7 +130,7 @@ export default async function TodayPage({ searchParams }: { searchParams: FlashP
           <Notice tone="info">📓 Heute war Medientag — Tagebuch schreiben!</Notice>
         </Link>
       ) : null}
-      <aside className="flex gap-2 rounded-card border-2 border-dashed border-ink-faint px-3 py-2 text-sm">
+      <aside className="flex gap-2 rounded-card bg-accent/20 px-3 py-2 text-sm">
         <span aria-hidden>💡</span>
         <p>
           <span className="font-extrabold">Tipp: </span>

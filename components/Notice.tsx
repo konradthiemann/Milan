@@ -11,5 +11,5 @@ const TONES = {
 };
 
 export function Notice({ tone = "info", children }: NoticeProps): JSX.Element {
-  return <div className={`rounded-field border-2 border-edge px-3 py-2 text-sm font-semibold text-ink ${TONES[tone]}`}>{children}</div>;
+  return <div className={`rounded-field px-3 py-2 text-sm font-semibold text-ink ${TONES[tone]}`}>{children}</div>;
 }

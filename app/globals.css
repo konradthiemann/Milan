@@ -3,63 +3,64 @@
 @tailwind utilities;
 
 /*
- * Look: „Medien-Heft“ – warmes Papier, dunkle Tinte, feste Kontur und ein
- * kleiner harter Schatten wie bei einem Sticker. Keine Verläufe, kein Glow
- * (schont auch den schwachen Player).
+ * Look: hell und ruhig – viel Weiß auf warmem Grund, weiche Linien, Farbe nur
+ * dort, wo sie etwas bedeutet. Keine Verläufe, kein Blur (schont den Player).
  */
 :root {
-  --bg: 250 245 234; /* Papier */
-  --surface: 255 253 247;
-  --surface-2: 243 235 219;
-  --line: 228 217 196; /* feine Trennlinien */
-  --edge: 45 49 72; /* Kontur + Sticker-Schatten */
-  --ink: 38 42 64;
-  --ink-muted: 95 98 118;
-  --ink-faint: 150 147 145;
+  --bg: 252 250 245;
+  --surface: 255 255 255;
+  --surface-2: 245 241 233;
+  --line: 236 230 218; /* Trennlinien, Kartenrand */
+  --edge: 226 218 203; /* Knopf-/Kartenschatten */
+  --ink: 36 40 58;
+  --ink-muted: 102 106 124;
+  --ink-faint: 158 156 156;
 
-  --brand: 27 106 128; /* Petrol */
-  --brand-soft: 214 236 238;
+  --brand: 22 120 140; /* Petrol */
+  --brand-deep: 14 88 104;
+  --brand-soft: 226 243 244;
   --brand-on: 255 255 255;
-  --accent: 255 200 69; /* Sonnengelb */
+  --accent: 255 210 92; /* Sonnengelb */
 
-  --ok: 38 128 74;
-  --ok-soft: 220 242 222;
-  --warning: 176 104 0;
-  --warning-soft: 255 236 184;
-  --danger: 205 62 52;
-  --danger-soft: 255 224 214;
+  --ok: 36 134 78;
+  --ok-soft: 230 246 233;
+  --warning: 178 108 0;
+  --warning-soft: 255 243 210;
+  --danger: 206 64 54;
+  --danger-soft: 255 233 226;
 
   /* Kategorien */
-  --c-switch: 228 87 70;
-  --c-streaming: 240 144 52;
-  --c-anton: 139 100 200;
-  --c-audio: 58 148 206;
-  --c-reading: 72 160 92;
-  --c-sport: 232 178 36;
+  --c-switch: 232 96 80;
+  --c-streaming: 243 150 62;
+  --c-anton: 146 110 210;
+  --c-audio: 66 156 214;
+  --c-reading: 76 168 98;
+  --c-sport: 236 184 44;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: 27 28 38;
-    --surface: 38 40 54;
-    --surface-2: 50 52 70;
-    --line: 62 65 86;
-    --edge: 12 13 20;
-    --ink: 244 240 230;
-    --ink-muted: 186 182 176;
+    --bg: 26 28 36;
+    --surface: 36 38 50;
+    --surface-2: 47 50 65;
+    --line: 56 59 76;
+    --edge: 18 19 26;
+    --ink: 244 241 234;
+    --ink-muted: 184 181 176;
     --ink-faint: 128 126 130;
 
-    --brand: 104 190 205;
-    --brand-soft: 34 62 72;
-    --brand-on: 18 24 32;
-    --accent: 240 190 70;
+    --brand: 104 192 206;
+    --brand-deep: 60 140 156;
+    --brand-soft: 32 58 66;
+    --brand-on: 16 22 30;
+    --accent: 238 192 76;
 
-    --ok: 110 205 140;
-    --ok-soft: 30 60 44;
-    --warning: 240 190 80;
-    --warning-soft: 70 54 20;
-    --danger: 245 120 105;
-    --danger-soft: 76 32 30;
+    --ok: 112 206 140;
+    --ok-soft: 28 56 42;
+    --warning: 240 192 84;
+    --warning-soft: 64 50 20;
+    --danger: 245 122 108;
+    --danger-soft: 72 32 30;
   }
 }
 
@@ -89,35 +90,35 @@ body {
 
 @layer components {
   .card {
-    @apply rounded-card border-2 border-edge bg-surface p-2.5 shadow-sticker xs:p-3;
+    @apply rounded-card border border-line bg-surface p-2.5 shadow-soft xs:p-3;
   }
   .btn {
-    @apply inline-flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-field border-2 border-edge px-3 text-[0.9375rem] font-extrabold shadow-sticker transition-transform duration-75 active:translate-y-[0.125rem] active:shadow-none disabled:opacity-40 disabled:shadow-none xs:gap-2 xs:px-4;
+    @apply inline-flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-field px-3 text-[0.9375rem] font-extrabold transition-transform duration-75 active:translate-y-[0.125rem] active:shadow-none disabled:opacity-40 disabled:shadow-none xs:gap-2 xs:px-4;
   }
   .btn-primary {
-    @apply btn bg-brand text-brand-on;
+    @apply btn bg-brand text-brand-on shadow-press-brand;
   }
   .btn-secondary {
-    @apply btn bg-surface text-ink;
+    @apply btn border border-line bg-surface text-ink shadow-press;
   }
   .btn-danger {
     @apply btn bg-danger text-white;
   }
   .field {
-    @apply min-h-[2.75rem] w-full min-w-0 rounded-field border-2 border-line bg-surface px-2.5 text-[1rem] text-ink outline-none focus:border-brand xs:px-3;
+    @apply min-h-[2.75rem] w-full min-w-0 rounded-field border border-line bg-surface px-2.5 text-[1rem] text-ink outline-none focus:border-brand xs:px-3;
   }
   .label {
-    @apply mb-1 block text-sm font-extrabold text-ink;
+    @apply mb-1 block text-sm font-bold text-ink-muted;
   }
   .h1 {
     @apply text-xl font-black leading-tight;
   }
   .h2 {
-    @apply text-base font-extrabold text-ink;
+    @apply text-[0.9375rem] font-extrabold text-ink;
   }
   /* Auswahl-Kachel (Radio + peer) */
   .choice {
-    @apply flex items-center justify-center rounded-field border-2 border-line bg-surface font-bold text-ink-muted peer-checked:border-edge peer-checked:bg-brand-soft peer-checked:text-ink peer-checked:shadow-sticker peer-focus-visible:ring-2 peer-focus-visible:ring-brand;
+    @apply flex items-center justify-center rounded-field border border-line bg-surface font-bold text-ink-muted peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-ink peer-focus-visible:ring-2 peer-focus-visible:ring-brand;
   }
 }
 

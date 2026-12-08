@@ -35,9 +35,9 @@ export default async function ParentDashboard({ searchParams }: { searchParams: 
     <>
       <Flash {...searchParams} />
       <section className="card flex flex-col gap-2">
-        <h2 className="h2">Heute</h2>
-        <QuickMark today={today} label="🤒 Krank" activeText="Heute krank – kein Zocken" mark={sickToday} kind="SICK" />
-        <QuickMark today={today} label="⛔ Medienpause" activeText="Heute Medienpause" mark={pauseToday} kind="MEDIA_PAUSE" />
+        <h2 className="h2">Heute eintragen</h2>
+        <QuickMark today={today} label="🤒 Krank" activeText="🤒 Heute krank – kein Zocken" mark={sickToday} kind="SICK" />
+        <QuickMark today={today} label="⛔ Medienpause" activeText="⛔ Heute Medienpause" mark={pauseToday} kind="MEDIA_PAUSE" />
         <p className="text-[0.6875rem] text-ink-muted">Mehrere Tage oder Schulfrei: Kalender → Besondere Tage.</p>
       </section>
 
@@ -191,7 +191,7 @@ function QuickMark({
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="from" value={today} />
       <SubmitButton variant="secondary" className="w-full">
-        {label}: heute eintragen
+        {label}
       </SubmitButton>
     </form>
   );

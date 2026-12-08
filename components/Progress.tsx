@@ -29,9 +29,9 @@ export function Progress({ label, icon, value, max, color = "--brand", mode = "g
           {done ? " ✓" : ""}
         </span>
       </div>
-      <div className="h-3.5 overflow-hidden rounded-full border-2 border-edge bg-surface-2">
+      <div className="h-3 overflow-hidden rounded-full bg-surface-2">
         <div
-          className={`h-full ${pct < 100 ? "border-r-2 border-edge" : ""}`}
+          className="h-full rounded-full"
           style={{ width: `${pct}%`, background: `rgb(${fill})`, display: pct > 0 ? undefined : "none" }}
         />
       </div>

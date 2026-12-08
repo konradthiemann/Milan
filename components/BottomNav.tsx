@@ -14,7 +14,7 @@ const ITEMS = [
 export function BottomNav(): JSX.Element {
   const pathname = usePathname();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-nav border-t-2 border-edge bg-surface pb-[env(safe-area-inset-bottom)]">
+    <nav className="fixed inset-x-0 bottom-0 z-nav border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
       <ul className="mx-auto flex max-w-md">
         {ITEMS.map((item) => {
           const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -29,7 +29,7 @@ export function BottomNav(): JSX.Element {
               >
                 <span
                   className={`flex h-[1.875rem] w-[2.5rem] items-center justify-center rounded-full text-lg leading-none ${
-                    active ? "border-2 border-edge bg-accent" : ""
+                    active ? "bg-accent" : ""
                   }`}
                   aria-hidden
                 >
